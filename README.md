@@ -12,6 +12,7 @@ The code of everything in [the launcher](https://github.com/Protosapian/x2-launc
 | SandSense | Garry's Mod menu. Runs as it is | Lua |
 | CookieSense | Cookie Clicker menu. Runs as it is | JavaScript |
 | StardewSense | Stardew Valley menu (SMAPI). Needs the game and SMAPI to build | C# |
+| TerraSense | Terraria menu (tModLoader). Build it in tModLoader's Mod Sources | C# |
 | SkillShop | Minecraft 1.8.9 Forge mod | Java, Python |
 | X2 | Minecraft Fabric mod | Java |
 | MeteorLyrics | Meteor Client addon | Java |

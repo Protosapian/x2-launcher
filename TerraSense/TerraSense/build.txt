@@ -1,0 +1,8 @@
+displayName = TerraSense
+author = x2
+version = 1.0
+side = Client
+homepage = https://github.com/Protosapian/x2-launcher
+includeSource = false
+hideCode = false
+buildIgnore = *.csproj, bin/*, obj/*, *.md

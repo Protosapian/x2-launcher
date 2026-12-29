@@ -1,0 +1,2 @@
+A skeet style cheat menu for singleplayer and worlds you host. Insert opens it.
+It turns itself off on other people's servers, and in PvP.

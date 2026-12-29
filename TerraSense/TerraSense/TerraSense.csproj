@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>TerraSense</AssemblyName>
+    <LangVersion>12.0</LangVersion>
+    <!-- Your tModLoader folder, or pass -p:TML=... -->
+    <TML Condition="'$(TML)' == ''">C:/Program Files (x86)/Steam/steamapps/common/tModLoader</TML>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(TML)/tModLoader.dll" />
+    <Reference Include="$(TML)/Libraries/**/*.dll" Exclude="$(TML)/Libraries/Native/**;$(TML)/Libraries/**/*.resources.dll;$(TML)/Libraries/tModCodeAssist/**" />
+  </ItemGroup>
+</Project>
