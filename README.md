@@ -19,6 +19,7 @@ The code of everything in [the launcher](https://github.com/Protosapian/x2-launc
 | LawnSense | Plants vs. Zombies menu that runs inside the game, as a stand-in for its sound DLL | C++ |
 | MarketSense | Supermarket Simulator menu (BepInEx 6). Needs the game's own DLLs to build | C# |
 | UnderSense | Undertale menu. Patches its own copy of the game's data, no game files in here | C++, GML |
+| EscapistsSense | The Escapists 2 menu (BepInEx, 32-bit). Needs the game's own DLLs to build | C# |
 | SkillShop | Minecraft 1.8.9 Forge mod | Java, Python |
 | X2 | Minecraft Fabric mod | Java |
 | MeteorLyrics | Meteor Client addon | Java |

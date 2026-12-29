@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net35</TargetFramework><AssemblyName>EscapistsSense</AssemblyName><RootNamespace>EscapistsSense</RootNamespace><Version>1.0.0</Version><LangVersion>latest</LangVersion><EnableDefaultCompileItems>false</EnableDefaultCompileItems><DebugType>none</DebugType><Optimize>true</Optimize><Deterministic>true</Deterministic><NoWarn>CS0649;MSB3277</NoWarn><AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath><OutputPath>build/</OutputPath></PropertyGroup>
+  <!-- Build with: dotnet build -c Release -p:Game="<The Escapists 2 folder>" -p:Bep="<BepInEx folder>" -->
+  <PropertyGroup><M>$(Game)/TheEscapists2_Data/Managed/</M></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="$(M)Assembly-CSharp.dll;$(M)Assembly-CSharp-firstpass.dll;$(M)UnityEngine.dll;$(M)UnityEngine.UI.dll;$(M)Rewired_Core.dll;$(M)Photon3Unity3D.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Bep)/core/BepInEx.dll;$(Bep)/core/0Harmony.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
