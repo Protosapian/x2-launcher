@@ -14,7 +14,6 @@ When something new comes out, the launcher shows an Update button the next time 
 | --- | --- | --- |
 | RavenSense | Ravenfield | Matches against bots |
 | RaftSense | Raft | Solo or hosting. Visuals only in someone else's world |
-| GarrySense | Garry's Mod | Visuals only |
 | HalfSense | Half-Life 2 | Singleplayer |
 | SandSense | Garry's Mod | Singleplayer and games you host |
 | CookieSense | Cookie Clicker | Singleplayer |

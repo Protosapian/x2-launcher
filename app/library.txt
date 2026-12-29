@@ -22,17 +22,6 @@ dll=BepInEx/plugins/RaftSense.dll
 about=Loot ESP, hand chams, auto collect, cook, fish and farm, god mode, fly and item spawning. Everything works solo or when you host, visuals only in someone else's world.
 keys=Insert: menu|F6: fly|F7: back to raft|Mouse5: third person|Mouse4: zoom
 
-[garrysense]
-section=cheats
-kind=garrysense
-name=GarrySense
-game=Garry's Mod
-steam=GarrysMod
-file=GarrySense-1.1.zip
-version=1.1
-about=Hand and gun chams, skies, tracers, crosshair and overlay. Visuals only. Play puts your saved looks in, then starts GMod in a borderless window.
-keys=Insert: menu
-
 [deadsense]
 section=cheats
 kind=ue4ss
