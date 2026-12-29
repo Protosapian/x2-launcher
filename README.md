@@ -11,6 +11,7 @@ The code of everything in [the launcher](https://github.com/Protosapian/x2-launc
 | HalfSense | Half-Life 2 menu. `source/build.sh` makes the exact exe that the launcher installs | C++ |
 | SandSense | Garry's Mod menu. Runs as it is | Lua |
 | CookieSense | Cookie Clicker menu. Runs as it is | JavaScript |
+| StardewSense | Stardew Valley menu (SMAPI). Needs the game and SMAPI to build | C# |
 | SkillShop | Minecraft 1.8.9 Forge mod | Java, Python |
 | X2 | Minecraft Fabric mod | Java |
 | MeteorLyrics | Meteor Client addon | Java |

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Build with: dotnet build -c Release -p:Game="path to Stardew Valley with SMAPI installed" -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>StardewSense</AssemblyName>
+    <RootNamespace>StardewSense</RootNamespace>
+    <Version>1.0.0</Version>
+    <LangVersion>latest</LangVersion>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <NoWarn>MSB3277;CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Game)/Stardew Valley.dll;$(Game)/StardewValley.GameData.dll;$(Game)/MonoGame.Framework.dll;$(Game)/SkiaSharp.dll;$(Game)/xTile.dll;$(Game)/StardewModdingAPI.dll;$(Game)/smapi-internal/0Harmony.dll;$(Game)/smapi-internal/SMAPI.Toolkit.CoreInterfaces.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

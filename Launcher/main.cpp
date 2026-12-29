@@ -17,7 +17,7 @@ static ID3D11Device* dev; static ID3D11DeviceContext* ctx; static IDXGISwapChain
 static HWND wnd; static float K = 1; static std::atomic<bool> quit{ false }; static int hot = 3;
 static ImFont* fText, * fBold, * fBig;
 static constexpr float WW = 900, HH = 590, SIDE = 92;
-static const char* VERSION = "1.4";
+static const char* VERSION = "1.5";
 struct Theme { const char* name; ImU32 accent; ImVec4 tint; ImU32 line[3]; };
 static const Theme THEMES[] = {
     { "Skeet", IM_COL32(159, 202, 43, 255), { 1, 1, 1, 1 }, { IM_COL32(55, 177, 218, 255), IM_COL32(204, 70, 205, 255), IM_COL32(204, 227, 54, 255) } },

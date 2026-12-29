@@ -1,0 +1,10 @@
+{
+  "Name": "StardewSense",
+  "Author": "x2",
+  "Version": "1.0.0",
+  "Description": "Skeet style cheat menu for your own farm.",
+  "UniqueID": "x2.StardewSense",
+  "EntryDll": "StardewSense.dll",
+  "MinimumApiVersion": "4.1.0",
+  "MinimumGameVersion": "1.6.14"
+}

@@ -201,7 +201,14 @@ inline string Install(const Item& it, const State& s) {
     if (s.running) throw std::runtime_error("Close " + (it["steam"].empty() ? it["name"] : it["game"]) + " first.");
     if (k == "bepinex") { Unzip(s.source, s.dir, [](auto& n) { return n.starts_with("bepinex/config/"); }); fs::remove(Off(s.target), e); return it["name"] + " " + it["version"] + " is in. Press Play."; }
     if (k == "overlay") { if (Running(s.target.parent_path())) throw std::runtime_error("Close the " + it["name"] + " menu first."); fs::path z = Fetch(it); Unzip(z, s.target.parent_path()); fs::remove(z, e); return it["name"] + " is in. Press Play."; }
-    if (k == "folder") { Unzip(s.source, s.dir); fs::remove_all(Parked(s.target), e); return it["name"] + " is in. Press Play."; }
+    if (k == "folder") {
+        if (string l = it["loader"]; !l.empty() && !Exists(s.dir / W(it["run"]))) {
+            Unzip(Home / "files" / l, s.dir); string c = it["copy"]; size_t q = c.find('|');
+            // Without its own copy of this file the mod loader quits on the first start and asks to be started again.
+            if (q != string::npos) { fs::copy_file(s.dir / W(c.substr(0, q)), s.dir / W(c.substr(q + 1)), fs::copy_options::overwrite_existing, e); if (e) throw Fail("Couldn't set up the mod loader.", e); }
+        }
+        Unzip(s.source, s.dir); fs::remove_all(Parked(s.target), e); return it["name"] + " is in. Press Play.";
+    }
     if (k == "ue4ss") {
         fs::path bin = (s.dir / it["mod"]).parent_path().parent_path().parent_path();
         if (!Exists(bin / "ue4ss" / "UE4SS.dll") && (Exists(bin / "UE4SS.dll") || Exists(bin / "dwmapi.dll"))) throw std::runtime_error(it["game"] + " already has another mod loader in it. Take that out first.");
@@ -241,6 +248,7 @@ inline string Play(const Item& it, const State& s) {
         if (!Running(s.target.parent_path())) Open(s.target.wstring(), L"", s.target.parent_path(), it["name"] + " didn't start.");
         Open((SteamDir / "steam.exe").wstring(), L"-applaunch " + W(s.appid) + L" -windowed -noborder", {}, "Steam didn't open."); return "Starting " + it["game"] + ". Insert hides or shows the menu.";
     }
+    if (string x = it["run"]; !x.empty() && s.on && s.installed) { Open((s.dir / W(x)).wstring(), L"", s.dir, it["game"] + " didn't start."); return "Starting " + it["game"] + " with " + it["name"] + "."; }
     if (!s.appid.empty()) { Open((SteamDir / "steam.exe").wstring(), L"steam://rungameid/" + W(s.appid), {}, "Steam didn't open."); return "Starting " + it["game"] + (s.installed && s.on ? " with " + it["name"] + "." : "."); }
     if (k == "jar") {
         fs::path cf = Local / "Programs" / "CurseForge Windows" / "CurseForge.exe"; Open(Exists(cf) ? cf.wstring() : L"curseforge://", L"", {}, "CurseForge didn't open. Open it yourself and play " + s.profiles[s.pick].name + "."); return "CurseForge is opening. Press Play on " + s.profiles[s.pick].name + ".";
