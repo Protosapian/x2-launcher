@@ -139,7 +139,7 @@ inline State Look(const Item& it) {
     State s; string k = it["kind"]; s.offer = it["version"];
     if (k == "bepinex") {
         if (!FindGame(it["steam"], s)) return s; s.found = true; s.target = s.dir / it["dll"]; s.get = !it["url"].empty(); if (!s.get) s.source = Home / "files" / it["file"];
-        s.on = Exists(s.target); s.installed = (s.on || Exists(Off(s.target))) && Exists(s.dir / "winhttp.dll"); if (s.installed) s.have = FileVersion(s.on ? s.target : Off(s.target)); s.running = Running(s.dir);
+        s.on = Exists(s.target); s.installed = (s.on || Exists(Off(s.target))) && (!it["dll"].starts_with("BepInEx/") || Exists(s.dir / "winhttp.dll")); if (s.installed) s.have = FileVersion(s.on ? s.target : Off(s.target)); s.running = Running(s.dir);
     } else if (k == "ue4ss") {
         if (!FindGame(it["steam"], s)) return s; s.found = true; s.target = s.dir / it["mod"] / "enabled.txt"; s.installed = Exists(s.dir / it["mod"] / "Scripts" / "main.lua"); s.on = Exists(s.target); s.source = Home / "files" / it["file"]; if (s.installed) s.have = Marked(s.dir / it["mod"]); s.running = Running(s.dir);
     } else if (k == "overlay") {
