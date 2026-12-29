@@ -25,6 +25,7 @@ When something new comes out, the launcher shows an Update button the next time 
 | KerbalSense (untested) | Kerbal Space Program | Singleplayer |
 | LawnSense (untested) | Plants vs. Zombies | Singleplayer |
 | MarketSense (untested) | Supermarket Simulator | Alone or as host |
+| UnderSense (untested) | Undertale | Singleplayer |
 
 ## Mods
 

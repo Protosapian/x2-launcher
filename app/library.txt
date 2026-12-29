@@ -196,6 +196,24 @@ about=Max money, auto restock, auto checkout, unlocks, prices, cleaning, custome
 tip=The first start shows nothing for a minute or two and needs internet. Let it load. It does that again after a game update.|Money and unlocks save with your store, so use a spare save if you care about yours.
 keys=Insert: menu|F6: game speed|F7: fly|Mouse4: zoom
 
+[undersense]
+source=UnderSense
+section=cheats
+kind=bepinex
+name=UnderSense
+game=Undertale
+steam=Undertale
+version=1.0
+url=https://raw.githubusercontent.com/Protosapian/x2-launcher/games/UnderSense-1.0.zip
+size=994018
+piece=47185920
+sha=6e737d66aa2de23d6fa23981b6f84e2bfd8b2cb4e0f963f6a38b4b47fc809f7d
+dll=version.dll
+tested=Untested on Windows: it runs in the real game, but only on Linux so far.
+about=God mode, one hit kills, max gold, any item, and normal fights skipped with one key. Teleport to any room, start any fight, and see hitboxes on bullets and monsters.
+keys=Insert: menu|F6: walk through walls|F7: skip fight|F8: hold for slow motion
+tip=It plays on its own copy of your save, so your real one isn't touched.|Only works on version 1.08 from Steam. Other versions start without cheats.
+
 [skillshop]
 source=SkillShop
 section=mods

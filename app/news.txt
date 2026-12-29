@@ -1,3 +1,6 @@
+[1.12]
+Added UnderSense for Undertale.
+
 [1.11]
 Cheats with a quirk have a tip now, like a slow first start.
 LawnSense 2.0: the menu is inside the game now.
