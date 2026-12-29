@@ -15,6 +15,8 @@ The code of everything in [the launcher](https://github.com/Protosapian/x2-launc
 | TerraSense | Terraria menu (tModLoader). Build it in tModLoader's Mod Sources | C# |
 | PeopleSense | People Playground menu (BepInEx). Needs the game's own DLLs to build | C# |
 | BoxSense | WorldBox menu (BepInEx). Needs the game's own DLLs to build | C# |
+| KerbalSense | Kerbal Space Program menu. Needs the game's own DLLs to build | C# |
+| LawnSense | Plants vs. Zombies menu, a separate program that edits the running game's memory | C++ |
 | SkillShop | Minecraft 1.8.9 Forge mod | Java, Python |
 | X2 | Minecraft Fabric mod | Java |
 | MeteorLyrics | Meteor Client addon | Java |

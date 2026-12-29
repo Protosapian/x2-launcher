@@ -207,7 +207,7 @@ inline string Install(const Item& it, const State& s) {
             // Without its own copy of this file the mod loader quits on the first start and asks to be started again.
             if (q != string::npos) { fs::copy_file(s.dir / W(c.substr(0, q)), s.dir / W(c.substr(q + 1)), fs::copy_options::overwrite_existing, e); if (e) throw Fail("Couldn't set up the mod loader.", e); }
         }
-        Unzip(s.source, s.dir); fs::remove_all(Parked(s.target), e); return it["name"] + " is in. Press Play.";
+        if (!s.on && Exists(Parked(s.target))) Move(Parked(s.target), s.target); Unzip(s.source, s.dir); fs::remove_all(Parked(s.target), e); return it["name"] + " is in. Press Play.";
     }
     if (k == "ue4ss") {
         fs::path bin = (s.dir / it["mod"]).parent_path().parent_path().parent_path();
@@ -246,7 +246,7 @@ inline string Play(const Item& it, const State& s) {
     string k = it["kind"]; if (s.running) throw std::runtime_error((it["steam"].empty() ? it["name"] : it["game"]) + " is already running.");
     if (k == "overlay" && s.on && s.installed) {
         if (!Running(s.target.parent_path())) Open(s.target.wstring(), L"", s.target.parent_path(), it["name"] + " didn't start.");
-        Open((SteamDir / "steam.exe").wstring(), L"-applaunch " + W(s.appid) + L" -windowed -noborder", {}, "Steam didn't open."); return "Starting " + it["game"] + ". Insert hides or shows the menu.";
+        Open((SteamDir / "steam.exe").wstring(), it["args"].empty() ? L"steam://rungameid/" + W(s.appid) : L"-applaunch " + W(s.appid) + L" " + W(it["args"]), {}, "Steam didn't open."); return "Starting " + it["game"] + ". Insert hides or shows the menu.";
     }
     if (string x = it["run"]; !x.empty() && s.on && s.installed) { Open((s.dir / W(x)).wstring(), L"", s.dir, it["game"] + " didn't start."); return "Starting " + it["game"] + " with " + it["name"] + "."; }
     if (!s.appid.empty()) { Open((SteamDir / "steam.exe").wstring(), L"steam://rungameid/" + W(s.appid), {}, "Steam didn't open."); return "Starting " + it["game"] + (s.installed && s.on ? " with " + it["name"] + "." : "."); }
