@@ -221,6 +221,24 @@ about=God mode, item spawner, instant crafting, teleports, no guard heat, frozen
 keys=Insert: menu|F6: walk through walls|F7: teleport|F8: freeze guards|F9: freeze the clock|F10: zoom out
 tip=Works solo or when you host co-op. It's off in versus and in other people's games.|Escape times don't go to the leaderboards while it's on.
 
+[goatsense]
+source=GoatSense
+section=cheats
+kind=bepinex
+name=GoatSense
+game=Goat Simulator
+steam=GoatSimulator
+version=1.0
+url=https://raw.githubusercontent.com/Protosapian/x2-launcher/games/GoatSense-1.0.zip
+size=840857
+piece=47185920
+sha=17259d25ab6bc6d8fd64baefcbc45b318acc5cef216594bac5caa59c53586fb9
+dll=Binaries/Win32/dinput8.dll
+tested=Untested on Windows: it runs in the real game, but only on Linux so far.
+about=Fly, giant or tiny goat, mega headbutt, long tongue, explosions, force field, slow motion, 44 goats and powers, and trophies through walls. For the original 2014 game.
+keys=Insert: menu|End: everything off|V: fly|B: explosion|C: copy
+tip=Finishing quests, picking up every trophy and Unlock everything are saved and can give real Steam achievements.|Goat too big to see? Turn up Camera distance in Visuals.
+
 [skillshop]
 source=SkillShop
 section=mods

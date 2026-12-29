@@ -1,3 +1,6 @@
+[1.15]
+Added GoatSense for Goat Simulator.
+
 [1.14]
 Added EscapistsSense for The Escapists 2.
 
