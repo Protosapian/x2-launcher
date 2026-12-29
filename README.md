@@ -22,6 +22,8 @@ When something new comes out, the launcher shows an Update button the next time 
 | TerraSense (untested) | Terraria, tModLoader | Singleplayer and worlds you host |
 | PeopleSense (untested on Windows) | People Playground | Singleplayer |
 | BoxSense (untested) | WorldBox | Singleplayer |
+| KerbalSense (untested) | Kerbal Space Program | Singleplayer |
+| LawnSense (untested) | Plants vs. Zombies | Singleplayer |
 
 ## Mods
 

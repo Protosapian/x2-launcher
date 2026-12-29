@@ -50,6 +50,7 @@ size=958075
 piece=47185920
 sha=18a2086f255af0f71fe798e08d15b94caf6d4330e599f05ddadc4b387fc17448
 exe=X2HL2/X2HL2.exe
+args=-windowed -noborder
 about=Spawn menu with the game's props, chams and cheats on top of Half-Life 2. Play starts the menu and the game in a borderless window. Windows may flag this one.
 keys=Insert: menu|B: props
 
@@ -136,6 +137,37 @@ dll=BepInEx/plugins/BoxSense.dll
 tested=Untested: the menu opens in the real game, but nobody has tried the cheats in a world yet. Save your world first.
 about=God powers at your cursor, maxed out units, spawning of units, buildings and bombs, time speed, ages, wars and unit ESP.
 keys=Insert: menu|B: power|I: second power|J: act on unit|K: control unit|L: spawn
+
+[kerbalsense]
+source=KerbalSense
+section=cheats
+kind=folder
+name=KerbalSense
+game=Kerbal Space Program
+steam=Kerbal Space Program
+file=KerbalSense-1.0.0.zip
+version=1.0.0
+mod=GameData/KerbalSense
+tested=Untested: the menu opens in the real game, but nobody has tried the cheats in flight yet.
+about=Infinite fuel, no crash damage, teleport to any planet, flying, rocket boost, ESP, gravity and time control, career money and science.
+keys=Insert: menu|Y: fly|Mouse5: boost|Mouse4: slow motion|;: stop dead
+
+[lawnsense]
+source=LawnSense
+section=cheats
+kind=overlay
+name=LawnSense
+game=Plants vs. Zombies
+steam=Plants Vs Zombies
+version=1.0
+url=https://raw.githubusercontent.com/Protosapian/x2-launcher/games/LawnSense-1.0.zip
+size=130656
+piece=47185920
+sha=494e45d853abe8dd93ec3a92e9b4f1a715e0ab13a501554c950afec4d5bf2e51
+exe=LawnSense/LawnSense.exe
+tested=no
+about=Infinite sun, no seed cooldowns, instant kills, unkillable plants, rapid fire, zombie ESP, waves and game speed. Untick Full Screen in the game's options so the menu shows. Windows may flag this one.
+keys=Insert: menu|End: everything off
 
 [skillshop]
 source=SkillShop

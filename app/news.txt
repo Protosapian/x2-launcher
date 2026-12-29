@@ -1,3 +1,7 @@
+[1.9]
+Added KerbalSense for Kerbal Space Program.
+Added LawnSense for Plants vs. Zombies.
+
 [1.8]
 Added BoxSense for WorldBox.
 The list scrolls now.
