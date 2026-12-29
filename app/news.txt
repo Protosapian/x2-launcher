@@ -1,3 +1,7 @@
+[1.8]
+Added BoxSense for WorldBox.
+The list scrolls now.
+
 [1.7]
 Added PeopleSense for People Playground.
 

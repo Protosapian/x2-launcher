@@ -123,6 +123,20 @@ tested=Untested on Windows: it runs in the real game, but only on Linux so far.
 about=16 powers like black hole, meteor and laser eyes, a spawner for every item, and time you can stop or rewind. Play as any person, make them immortal or start team fights.
 keys=Insert: menu|B: use power|I: meteor|P: play as person|O: stop time|N: rewind|L: spawn
 
+[boxsense]
+source=BoxSense
+section=cheats
+kind=bepinex
+name=BoxSense
+game=WorldBox
+steam=worldbox
+file=BoxSense-1.0.zip
+version=1.0
+dll=BepInEx/plugins/BoxSense.dll
+tested=Untested: the menu opens in the real game, but nobody has tried the cheats in a world yet. Save your world first.
+about=God powers at your cursor, maxed out units, spawning of units, buildings and bombs, time speed, ages, wars and unit ESP.
+keys=Insert: menu|B: power|I: second power|J: act on unit|K: control unit|L: spawn
+
 [skillshop]
 source=SkillShop
 section=mods
