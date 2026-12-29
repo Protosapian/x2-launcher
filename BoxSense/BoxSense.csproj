@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net472</TargetFramework><AssemblyName>BoxSense</AssemblyName><RootNamespace>BoxSense</RootNamespace><Version>1.0.0</Version><LangVersion>latest</LangVersion><EnableDefaultCompileItems>false</EnableDefaultCompileItems><DebugType>none</DebugType><Optimize>true</Optimize><Deterministic>true</Deterministic><AllowUnsafeBlocks>true</AllowUnsafeBlocks><NoWarn>CS0649;CS0618;MSB3277</NoWarn><AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath><OutputPath>build/</OutputPath></PropertyGroup>
+  <!-- Build with: dotnet build -c Release -p:Game="<worldbox folder>" -p:Bep="<BepInEx folder>" -->
+  <PropertyGroup><M>$(Game)/worldbox_Data/Managed/</M></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.2" PrivateAssets="all" />
+    <Reference Include="$(M)Assembly-CSharp.dll" Publicize="true"><Private>false</Private></Reference>
+    <Reference Include="$(M)Assembly-CSharp-firstpass.dll;$(M)netstandard.dll;$(M)UnityEngine*.dll;$(M)UnityPools.dll;$(M)Unity.Mathematics.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Bep)/core/BepInEx.dll;$(Bep)/core/0Harmony.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

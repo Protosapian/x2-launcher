@@ -17,7 +17,7 @@ static ID3D11Device* dev; static ID3D11DeviceContext* ctx; static IDXGISwapChain
 static HWND wnd; static float K = 1; static std::atomic<bool> quit{ false }; static int hot = 3;
 static ImFont* fText, * fBold, * fBig;
 static constexpr float WW = 900, HH = 590, SIDE = 92;
-static const char* VERSION = "1.7";
+static const char* VERSION = "1.8";
 struct Theme { const char* name; ImU32 accent; ImVec4 tint; ImU32 line[3]; };
 static const Theme THEMES[] = {
     { "Skeet", IM_COL32(159, 202, 43, 255), { 1, 1, 1, 1 }, { IM_COL32(55, 177, 218, 255), IM_COL32(204, 70, 205, 255), IM_COL32(204, 227, 54, 255) } },
@@ -206,10 +206,12 @@ static void Draw() {
     float x = SIDE + 24;
     if (ready) std::erase_if(v, [&](auto* i) { auto& s = st[i->id]; return (*i)["kind"] == "zip" && !s.found; });
     Group(tab == 0 ? "Cheats" : tab == 1 ? "Mods" : "Games", x, 46, 218, HH - 70);
+    float room = HH - 94; ImGui::SetCursorScreenPos(P(x + 2, 58)); ImGui::BeginChild(SECTION[tab], { 214 * K, room * K }, 0, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground); ImDrawList* old = D; D = ImGui::GetWindowDrawList(); float up = ImGui::GetScrollY() / K, all = v.size() * 52.f + 4;
     for (int i = 0; i < (int)v.size(); i++) {
-        float y = 62 + i * 52.f; bool h; if (Hit(v[i]->id.c_str(), x + 3, y, 212, 48, &h)) sel[tab] = i; bool on = sel[tab] == i; if (on || h) Box(x + 3, y, 212, 48, G(on ? 33 : 28)); if (on) Box(x + 3, y, 2, 48, GREEN);
+        float y = 62 - up + i * 52.f; bool h; if (Hit(v[i]->id.c_str(), x + 3, y, 212, 48, &h)) sel[tab] = i; bool on = sel[tab] == i; if (on || h) Box(x + 3, y, 212, 48, G(on ? 33 : 28)); if (on) Box(x + 3, y, 2, 48, GREEN);
         auto [k, t] = Status(*v[i], st[v[i]->id]); Text(x + 16, y + 8, G(on ? 240 : 195), (*v[i])["name"].c_str(), fBold); Dot(x + 16, y + 29, k); Text(x + 30, y + 25, G(135), t.c_str());
     }
+    if (all > room) Box(x + 212, 58 + up / all * room, 2, room * room / all, G(68)); D = old; ImGui::EndChild();
     if (!v.empty()) Detail(*v[std::min(sel[tab], (int)v.size() - 1)], st[v[std::min(sel[tab], (int)v.size() - 1)]->id]); else Text(x + 242, 54, G(165), Items.empty() ? "library.txt is missing. Unzip the whole folder again." : "Nothing here yet.");
     }
     if (hello) ImGui::OpenPopup("hello");
