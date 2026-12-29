@@ -41,7 +41,7 @@ struct State {
     bool found = false, installed = false, on = false, running = false, get = false; string have, offer, appid; fs::path dir, target, source; vector<Profile> profiles; int pick = 0;
 };
 
-inline fs::path Home, Downloads, UserDir, Local;
+inline fs::path Home, Documents, Downloads, UserDir, Local;
 inline vector<Item> Items;
 inline vector<fs::path> Libraries;
 inline fs::path SteamDir;
@@ -123,6 +123,13 @@ inline fs::path Newest(const fs::path& dir, const string& pattern, string& ver) 
 
 inline string Marked(const fs::path& d) { string v; std::ifstream(d / "x2-version.txt") >> v; return v.empty() ? "Old version" : v; }
 
+// tModLoader reads which mods are on from a list of names in its own Mods folder.
+inline nlohmann::json Enabled(const fs::path& mods) { std::ifstream f(mods / "enabled.json"); auto j = nlohmann::json::parse(f, nullptr, false); return j.is_array() ? j : nlohmann::json::array(); }
+inline void Enable(const fs::path& mods, const string& name, bool on) {
+    auto j = Enabled(mods), n = nlohmann::json::array(); for (auto& m : j) if (m != name) n.push_back(m); if (on) n.push_back(name);
+    fs::path tmp = mods / "enabled.json.x2new"; std::ofstream f(tmp); f << n.dump(2); f.close(); if (!f) throw std::runtime_error("Couldn't write to the tModLoader mods folder."); std::error_code e; fs::rename(tmp, mods / "enabled.json", e); if (e) throw std::runtime_error("Couldn't change the tModLoader mod list. Close the game and try again.");
+}
+
 inline State Look(const Item& it) {
     State s; string k = it["kind"]; s.offer = it["version"];
     if (k == "bepinex") {
@@ -134,6 +141,9 @@ inline State Look(const Item& it) {
         if (!FindGame(it["steam"], s)) return s; s.found = true; s.get = true; s.target = Local / it["exe"]; s.installed = Exists(s.target); if (s.installed) s.have = Marked(s.target.parent_path()); s.on = !Exists(Home / (it.id + ".off")); s.running = Running(s.dir);
     } else if (k == "folder") {
         if (!FindGame(it["steam"], s)) return s; s.found = true; s.source = Home / "files" / it["file"]; s.target = s.dir / fs::path(it["mod"]).make_preferred(); s.on = Exists(s.target); s.installed = s.on || Exists(Parked(s.target)); if (s.installed) s.have = Marked(s.on ? s.target : Parked(s.target)); s.running = Running(s.dir);
+    } else if (k == "tmod") {
+        if (!FindGame(it["steam"], s)) return s; s.found = true; s.source = Home / "files" / it["file"]; s.target = Documents / "My Games" / "Terraria" / "tModLoader" / "Mods" / (it["name"] + ".tmod"); s.installed = Exists(s.target); s.running = Running(s.dir);
+        if (s.installed) { auto j = Enabled(s.target.parent_path()); s.on = std::find(j.begin(), j.end(), it["name"]) != j.end(); std::ifstream(Home / "versions" / (it.id + ".txt")) >> s.have; if (s.have.empty()) s.have = "Old version"; }
     } else if (k == "jar") {
         s.source = Home / "files" / it["file"]; string pre = it["prefix"], need = it["needs"];
         for (auto& i : Instances) {
@@ -197,6 +207,10 @@ inline string Install(const Item& it, const State& s) {
         if (!Exists(bin / "ue4ss" / "UE4SS.dll") && (Exists(bin / "UE4SS.dll") || Exists(bin / "dwmapi.dll"))) throw std::runtime_error(it["game"] + " already has another mod loader in it. Take that out first.");
         string ours = Low(it["mod"]) + "/"; Unzip(s.source, s.dir, [ours](auto& n) { return !n.starts_with(ours); }); fs::remove(Off(s.target), e); return it["name"] + " " + it["version"] + " is in. Press Play.";
     }
+    if (k == "tmod") {
+        fs::path mods = s.target.parent_path(), tmp = s.target.wstring() + L".x2new"; fs::create_directories(mods, e); fs::copy_file(s.source, tmp, fs::copy_options::overwrite_existing, e); if (e) throw Fail("Couldn't copy the mod.", e);
+        Move(tmp, s.target); Enable(mods, it["name"], true); fs::create_directories(Home / "versions", e); std::ofstream(Home / "versions" / (it.id + ".txt")) << it["version"]; return it["name"] + " " + it["version"] + " is in. Press Play.";
+    }
     if (k == "zip") { fs::path z = s.get ? Fetch(it) : s.source; J.part = 0; J.Say(it.id, "Installing..."); fs::remove(s.dir / "x2-version.txt", e); Unzip(z, Home / "games"); if (s.get) fs::remove(z, e); std::ofstream(s.dir / "x2-version.txt") << s.offer; return it["name"] + " " + s.offer + " is ready. Press Play."; }
     const Profile& p = s.profiles[s.pick]; fs::path mods = p.dir / "mods", tmp = mods / (it["file"] + ".x2new"), bak = Home / "backup" / it.id; fs::create_directories(mods, e); fs::create_directories(bak, e);
     fs::copy_file(s.source, tmp, fs::copy_options::overwrite_existing, e); if (e) throw Fail("Couldn't copy the mod into " + p.name + ".", e);
@@ -212,6 +226,7 @@ inline string Switch(const Item& it, const State& s, bool on) {
     string k = it["kind"]; string say = it["name"] + (on ? " is on." : " is off, the game starts normal.");
     if (k == "overlay") { if (on) { std::error_code e; fs::remove(Home / (it.id + ".off"), e); } else std::ofstream(Home / (it.id + ".off")) << "off"; return say; }
     if (s.running) throw std::runtime_error("Close " + it["game"] + " first.");
+    if (k == "tmod") { Enable(s.target.parent_path(), it["name"], on); return say; }
     if (k == "folder") { on ? Move(Parked(s.target), s.target) : Move(s.target, Parked(s.target)); return say; }
     if (k == "jar") { const Profile& p = s.profiles[s.pick]; string n = U(p.jar); Move(p.jar, on ? W(n.substr(0, n.size() - 9)) : p.jar.wstring() + L".disabled"); return it["name"] + (on ? " is on in " : " is off in ") + p.name + "."; }
     if (k == "ue4ss" && on && !Exists(Off(s.target))) { std::ofstream(s.target) << "1"; return say; }

@@ -5,13 +5,13 @@ from cryptography.hazmat.primitives.asymmetric import ec, utils
 
 src, repo, key, news = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3], sys.argv[4:]
 PRIVATE = {"files/Skyrend-v1.4.rbxl", "art/skyrend.jpg"}
-STATE = {"seen.txt", "update-number.txt", "halfsense.off", "x2-old.exe"}
+STATE = {"seen.txt", "theme.txt", "update-number.txt", "halfsense.off", "x2-old.exe"}
 WORDS = (pathlib.Path(key).parent / "private-words.txt").read_text().split()
 app = repo / "app"
 old = app / "update.txt"
 number = 1 + (int(old.read_text().split("number=")[1].split("\n")[0]) if old.exists() else 0)
 if app.exists(): shutil.rmtree(app)
-files = [p for p in sorted(src.rglob("*")) if p.is_file() and p.relative_to(src).parts[0] in ("x2.exe", "library.txt", "README.txt", "CREDITS.txt", "update-url.txt", "art", "files")]
+files = [p for p in sorted(src.rglob("*")) if p.is_file() and p.relative_to(src).parts[0] in ("x2.exe", "library.txt", "README.txt", "CREDITS.txt", "news.txt", "update-url.txt", "art", "files")]
 lines, bundle = [f"number={number}"] + [f"news={n}" for n in news], []
 for p in files:
     rel = p.relative_to(src).as_posix()
