@@ -24,3 +24,4 @@ When something new comes out, the launcher shows an Update button the next time 
 Skill Shop (Minecraft 1.8.9, Forge), X2 (Minecraft 26.4.1, Fabric) and Meteor Lyrics (Minecraft 1.21.4, Meteor Client). They go into a CurseForge profile you pick.
 
 Other people's work used here is listed in [CREDITS.txt](app/CREDITS.txt).
+All vibecoded by claude. 
