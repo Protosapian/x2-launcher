@@ -79,6 +79,23 @@ mod=resources/app/mods/local/x2menu
 about=Cheat menu for Cookie Clicker. You can also open it with the CS button in the bottom left.
 keys=Insert: menu
 
+[stardewsense]
+source=StardewSense
+section=cheats
+kind=folder
+name=StardewSense
+game=Stardew Valley
+steam=Stardew Valley
+file=StardewSense-1.0.0.zip
+version=1.0.0
+mod=Mods/StardewSense
+loader=SMAPI-4.5.2-windows.zip
+run=StardewModdingAPI.exe
+copy=Stardew Valley.deps.json|StardewModdingAPI.deps.json
+tested=no
+about=Money, instant crops, auto fishing, items, teleports, time, weather and ESP. Works alone or on a farm you host. Puts in the SMAPI mod loader if you don't have it.
+keys=Insert: menu|F6: walk through walls|F7: teleport|F8: mine ladder
+
 [skillshop]
 source=SkillShop
 section=mods

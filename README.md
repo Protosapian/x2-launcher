@@ -18,6 +18,7 @@ When something new comes out, the launcher shows an Update button the next time 
 | HalfSense | Half-Life 2 | Singleplayer |
 | SandSense | Garry's Mod | Singleplayer and games you host |
 | CookieSense | Cookie Clicker | Singleplayer |
+| StardewSense (untested) | Stardew Valley | Solo or hosting. Visuals only on a friend's farm |
 
 ## Mods
 

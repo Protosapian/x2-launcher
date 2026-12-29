@@ -1,3 +1,6 @@
+[1.5]
+Added StardewSense for Stardew Valley.
+
 [1.4]
 Themes, this page and a button to report bugs.
 

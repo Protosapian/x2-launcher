@@ -11,3 +11,4 @@ RavenSense kill voices: LJ Speech (public domain) through Piper
 
 UE4SS (in DeadSense), MIT: https://github.com/UE4SS-RE/RE-UE4SS
 Gunfield and BLOCKSIDE have their own CREDITS.txt in their folders.
+SMAPI 4.5.2 (for StardewSense), LGPL 3.0, built unchanged from its source, so it's not the official download: https://github.com/Pathoschild/SMAPI
