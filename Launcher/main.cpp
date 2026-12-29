@@ -17,7 +17,7 @@ static ID3D11Device* dev; static ID3D11DeviceContext* ctx; static IDXGISwapChain
 static HWND wnd; static float K = 1; static std::atomic<bool> quit{ false }; static int hot = 3;
 static ImFont* fText, * fBold, * fBig;
 static constexpr float WW = 900, HH = 590, SIDE = 92;
-static const char* VERSION = "1.6";
+static const char* VERSION = "1.7";
 struct Theme { const char* name; ImU32 accent; ImVec4 tint; ImU32 line[3]; };
 static const Theme THEMES[] = {
     { "Skeet", IM_COL32(159, 202, 43, 255), { 1, 1, 1, 1 }, { IM_COL32(55, 177, 218, 255), IM_COL32(204, 70, 205, 255), IM_COL32(204, 227, 54, 255) } },
@@ -162,7 +162,7 @@ static void Detail(const Item& it, State& s) {
     if (have && k != "zip") {
         const char* l = "Switched on"; float tw = Wide(l); bool o, r = Hit("switch", cx + cw - tw - 18, cy - 2, tw + 18, 18, &o); Dot(cx + cw - tw - 18, cy + 3, on ? FINE : G(o ? 85 : 65)); Text(cx + cw - tw, cy, G(o ? 235 : 205), l); if (r && !busy) Do(it, s, "Switching...", [on](auto& a, auto& b) { return Switch(a, b, !on); });
     }
-    cy += 26; cy += Wrap(cx, cy, cw, G(165), it["about"]) + 8; if (it["tested"] == "no") cy += Wrap(cx, cy, cw, IM_COL32(230, 170, 70, 255), "Untested: nobody has tried this one in the real game yet.") + 8;
+    cy += 26; cy += Wrap(cx, cy, cw, G(165), it["about"]) + 8; if (string t = it["tested"]; !t.empty()) cy += Wrap(cx, cy, cw, IM_COL32(230, 170, 70, 255), t == "no" ? "Untested: nobody has tried this one in the real game yet." : t) + 8;
     if (string q = it["keys"]; !q.empty()) { float kx = cx; std::stringstream ss(q); string one; while (std::getline(ss, one, '|')) { float tw = Wide(one.c_str()) + 14; if (kx + tw > cx + cw) { kx = cx; cy += 23; } Box(kx, cy, tw, 19, G(12)); Box(kx + 1, cy + 1, tw - 2, 17, G(33)); Text(kx + 7, cy + 2, G(150), one.c_str()); kx += tw + 6; } cy += 28; }
     if (p) {
         Text(cx, cy + 3, G(165), "Profile"); float bx = cx + 56, bw = cw - 56; bool o; ImGui::PushID(it.id.c_str()); if (Hit("prof", bx, cy, bw, 21, &o)) ImGui::OpenPopup("list"); Box(bx, cy, bw, 21, G(12)); Fade(bx + 1, cy + 1, bw - 2, 19, o ? 42 : 34, o ? 36 : 28); Text(bx + 9, cy + 3, G(200), p->name.c_str()); ImVec2 q = P(bx + bw - 14, cy + 9); D->AddTriangleFilled(q, { q.x + 6 * K, q.y }, { q.x + 3 * K, q.y + 4 * K }, G(150));
