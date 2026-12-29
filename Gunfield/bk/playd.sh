@@ -1,0 +1,1 @@
+cd ${GD:-$HOME/gf}; GF_SHOT=1 timeout 110 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --audio-driver Dummy --fixed-fps 60 --resolution ${R:-960x540} -s src/play.gd -- "$@" 2>&1 | grep -vE '^$|Vulkan|Godot Engine|cpu-note|godotengine|OBJ|leaked|still in use|cleanup|clear \(core' | head -${N:-40}

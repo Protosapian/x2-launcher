@@ -1,0 +1,139 @@
+GUNFIELD credits
+
+3D models from Sketchfab (edited: split into parts, rescaled, re-posed)
+
+M4: "M4A1 Carbine" by MrM0lten (https://sketchfab.com/MrM0lten)
+  https://sketchfab.com/3d-models/m4a1-carbine-9bb8f18ad94d4b468e447a2d43bd08b9
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+AKM: "AK-47" by lokeig (https://sketchfab.com/lokeig)
+  https://sketchfab.com/3d-models/ak-47-384565b1779c450b90397232163e4e6d
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Glock: "G17 pistol" by MarkkuK (https://sketchfab.com/MarkkuK)
+  https://sketchfab.com/3d-models/g17-pistol-374ba78efdef4151acd626fb82f81369
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+shotgun: "Remington 870 Shotgun" by Milin Andrei (https://sketchfab.com/milinam2002)
+  https://sketchfab.com/3d-models/remington-870-shotgun-6db0ad4764d14eee8f063eea3600071b
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+arms and gloves: "FP Arms" by DJMaesen (https://sketchfab.com/bumstrum)
+  https://sketchfab.com/3d-models/fp-arms-8416c380544949bb9b224278819cbe6b
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+M4 animations: "HK 416 A7 FPS ANIMATION" by BURNER (https://sketchfab.com/Alexander_Ovelar)
+  https://sketchfab.com/3d-models/hk-416-a7-fps-animation-9c05037d7d114ff28a82d8a83003b2bd
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+AKM animations: "AKM FPS ANIMATION" by BURNER (https://sketchfab.com/Alexander_Ovelar)
+  https://sketchfab.com/3d-models/akm-fps-animation-a0e1e52051294bebb8a716df9e69434d
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Glock animations: "FPS pistol animations" by Cransh (https://sketchfab.com/ccransh)
+  https://sketchfab.com/3d-models/fps-pistol-animations-0d7a343dcb6f401197a73c91aee93f6d
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+shotgun animations and shell: "FPS Arms remington (shotgun)" by Cransh (https://sketchfab.com/ccransh)
+  https://sketchfab.com/3d-models/fps-arms-remington-shotgun-e68ef617fe8a48cca8610d016ffd5881
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+holo sight: "Eotech Holographics" by blueturtle (https://sketchfab.com/blueturtle)
+  https://sketchfab.com/3d-models/eotech-holographics-37b7f68c11714475b7e08e7f35a41794
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+red dot sight: "Walther MRS Reflex Sight" by Vextin (https://sketchfab.com/vextin)
+  https://sketchfab.com/3d-models/walther-mrs-reflex-sight-9e06921807da4dde9d77596dc58ed8f2
+  CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/)
+spruce: "Pine Tree" by evolveduk (https://sketchfab.com/evolveduk)
+  https://sketchfab.com/3d-models/pine-tree-d45218a3fab349e5b1de040f29e7b6f9
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+pine: "Pine Tree [Game-ready]" by Oskar "K1TT3N" Adamczyk (https://sketchfab.com/K1TT3N)
+  https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+The AK-47 file is marked CC-BY 4.0, but its Sketchfab listing shows NonCommercial. Treat the game as non-commercial while it uses that model.
+
+Sky, ground textures, grass and props: Poly Haven, CC0 (https://polyhaven.com)
+Gunshots: The Free Firearm Sound Library, CC0, via OpenGameArt.org
+Reload sounds: OpenGameArt.org
+Engine: Godot 4.6.2, MIT license (https://godotengine.org/license)
+
+Not affiliated with DayZ or Bohemia Interactive. No DayZ files are used.
+soldiers: "FSB Operator" and "SWAT operator" by Mateusz Wolinski (https://sketchfab.com/jeandiz)
+  https://sketchfab.com/3d-models/fsb-operator-43a561e941704eefb1ab0614be4f0049
+  https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+body animations: Universal Animation Library 1 and 2 by Quaternius (CC0)
+voices: Damage Sounds and Death Sounds (Male) audio packs, by VoiceBosch, opengameart.org, CC-BY-SA 4.0
+FN FAL: "battle rifle animated" by DJMaesen (https://sketchfab.com/bumstrum)
+  https://sketchfab.com/3d-models/battle-rifle-animated-83307e082fe14162960712d22d25b5e4
+  CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/)
+AWM: "sniper animated" by DJMaesen (https://sketchfab.com/bumstrum)
+  https://sketchfab.com/3d-models/sniper-animated-eae1ba5b43ae4bc89b0647fb5d8a2d27
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+bolt rifle animations: "sniper animated" by DJMaesen (https://sketchfab.com/bumstrum)
+  https://sketchfab.com/3d-models/sniper-animated-d6b5bccd148540f0b722d05998c9af38
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+UMP45: "fps animated smg" by DJMaesen (https://sketchfab.com/bumstrum)
+  https://sketchfab.com/3d-models/fps-animated-smg-ea3dad7478624495a5a46f40127b0579
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Colt M1911: "M1911 pistol" by e.belous (https://sketchfab.com/egorbelous)
+  https://sketchfab.com/3d-models/m1911-pistol-80a0b8a6c4314da4a7b3a7cfe6cec1d4
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Mosin: "Mosin`s carbine 1938" by egorbelous (https://sketchfab.com/egorbelous)
+  https://sketchfab.com/3d-models/mosins-carbine-1938-99cbe39fccfd45cab54675b2fdf157c3
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: cars: "Ruined Cars (Small Freebie)" by Renafox (https://sketchfab.com/kryik1023)
+  https://sketchfab.com/3d-models/ruined-cars-small-freebie-632d4eb3ebbd4796b1353e5691c92edd
+  CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+map: oldcar: "Old Rusty Car 2" by Renafox (https://sketchfab.com/kryik1023)
+  https://sketchfab.com/3d-models/old-rusty-car-2-544aa41de67b48cf89f8fcc2bb06e8f4
+  CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+map: truck: "Old Truck" by Renafox (https://sketchfab.com/kryik1023)
+  https://sketchfab.com/3d-models/old-truck-a9f888b7832d4bbf9ed18fe18f00bf89
+  CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+map: van: "Abandoned car / vehicle (Multicab) 3D Scan" by Alben Tan (https://sketchfab.com/albentan2012)
+  https://sketchfab.com/3d-models/abandoned-car-vehicle-multicab-3d-scan-5ed2b4a8b5564c6d98efa76ce62df505
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: izh: "Pirozhok Scan Retopo (Free Scan)" by Renafox (https://sketchfab.com/kryik1023)
+  https://sketchfab.com/3d-models/pirozhok-scan-retopo-free-scan-07bc48134b364d4f8a43d288b3a0282d
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: tent: "Tent" by VENIKAMEN (https://sketchfab.com/venik42)
+  https://sketchfab.com/3d-models/tent-979c0784868b4fdeb2b4563f65e0b5b4
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: camo: "Military Tent" by dark-minaz (https://sketchfab.com/dark-minaz)
+  https://sketchfab.com/3d-models/military-tent-016f79c835e7427a83c434a9d5e8165e
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: tower: "Watch tower" by _SeF_ (https://sketchfab.com/_SeF_)
+  https://sketchfab.com/3d-models/watch-tower-042f327a0f4c4fc9bf458903666bb257
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: tower2: "Watch tower / Menara penjaga" by Rzyas (https://sketchfab.com/rzyas)
+  https://sketchfab.com/3d-models/watch-tower-menara-penjaga-5221478e3ecd4fd79923ba1d7cf14208
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: well: "Old Well" by Glowbox 3D (https://sketchfab.com/ra3id)
+  https://sketchfab.com/3d-models/old-well-7fa29793eff14a7587ee0af15446a675
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: hay: "Hay Bales" by FrodoUndead (https://sketchfab.com/FrodoUndead)
+  https://sketchfab.com/3d-models/hay-bales-6b775049e57e4d9da87977905493ebfb
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: barn: "American Old Barn" by andrewriddle (https://sketchfab.com/andrewriddle)
+  https://sketchfab.com/3d-models/american-old-barn-1d0b768a8e2449de990b3f69f94c5db6
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: barn2: "Old Worndown Barn" by CasperMatthai (https://sketchfab.com/CasperMatthai)
+  https://sketchfab.com/3d-models/old-worndown-barn-1772166d2f5b4065a90ec1f7030349fa
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: shed: "Shed in Valais" by grs (https://sketchfab.com/sgrosjean)
+  https://sketchfab.com/3d-models/shed-in-valais-4dcc2c5b2eff4210a2ffd738e0c2fb55
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: log1: "Angoy, wooden-house" by geodezes (https://sketchfab.com/geodezes)
+  https://sketchfab.com/3d-models/angoy-wooden-house-ebdeb3e7576348e18f425c4869aad450
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: log2: "Angoy, house" by geodezes (https://sketchfab.com/geodezes)
+  https://sketchfab.com/3d-models/angoy-house-2f4b4446854d4bde948d6b9d70eb04f7
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+map: ruin: "Old House wooden" by wagnerlima07 (https://sketchfab.com/wagnerlima07)
+  https://sketchfab.com/3d-models/old-house-wooden-9e85d8f480a542d79ca42444e93e13fa
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+wolf/fox/cow: "Wolf with Animations" by 3DHaupt (https://sketchfab.com/dennish2010)
+  https://sketchfab.com/3d-models/wolf-with-animations-f3769a474a714ebbbaca0d97f9b0a5a0
+  CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+wolf/fox/cow: "Fox-rigged" by freddy1231 (https://sketchfab.com/freddy1231)
+  https://sketchfab.com/3d-models/fox-rigged-b8a7c0e7778741568dd3d4ad80a01249
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+wolf/fox/cow: "Cow+motions" by Kapi777 (https://sketchfab.com/Kapi777)
+  https://sketchfab.com/3d-models/cowmotions-cfacf56db7934b6cb7382fd1c3e428f1
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+deer: "Deer" by Tyriese Miller (https://sketchfab.com/tyriese508)
+  https://sketchfab.com/3d-models/deer-06598a376fb64c909a69dbfb9fe28d84
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

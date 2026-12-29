@@ -1,0 +1,40 @@
+{
+ "variants": {
+  "kind=0": {
+   "model": "skillshop:peridot_block"
+  },
+  "kind=1": {
+   "model": "skillshop:garnet_block"
+  },
+  "kind=2": {
+   "model": "skillshop:morganite_block"
+  },
+  "kind=3": {
+   "model": "skillshop:kunzite_block"
+  },
+  "kind=4": {
+   "model": "skillshop:benitoite_block"
+  },
+  "kind=5": {
+   "model": "skillshop:grandidierite_block"
+  },
+  "kind=6": {
+   "model": "skillshop:red_beryl_block"
+  },
+  "kind=7": {
+   "model": "skillshop:paraiba_block"
+  },
+  "kind=8": {
+   "model": "skillshop:sunstone_block"
+  },
+  "kind=9": {
+   "model": "skillshop:taaffeite_block"
+  },
+  "kind=10": {
+   "model": "skillshop:iolite_block"
+  },
+  "kind=11": {
+   "model": "skillshop:star_diamond_block"
+  }
+ }
+}

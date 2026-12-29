@@ -1,0 +1,1 @@
+cd ~/bk; for g in "$@"; do (HS=$(case $g in glock) echo .00786;; *) echo .0070;; esac) python3 bake.py $g | grep -E 'fit|rror') & done; wait; cp out/*.json ~/gf/build; cd ~/gf; godot --headless --path . -s src/mkanim.gd -- "$@" 2>&1 | grep -iE 'err'

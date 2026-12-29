@@ -1,0 +1,10 @@
+[
+  {
+    "modid": "skillshop",
+    "name": "Skill Shop",
+    "description": "SkyBlock-style skills, coins, mana abilities, a tool and armor shop, and relic drops.",
+    "version": "2.8.0",
+    "mcversion": "1.8.9",
+    "authorList": []
+  }
+]

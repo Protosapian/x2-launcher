@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "x2",
+	"version": "${version}",
+	"name": "X2",
+	"description": "Donut SMP style spawners, /shop and /sell for singleplayer.",
+	"authors": ["x2alt"],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["x2alt.x2.X2"],
+		"client": ["x2alt.x2.client.X2Client"]
+	},
+	"mixins": ["x2.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

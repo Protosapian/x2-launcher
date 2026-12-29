@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "lyrics-addon",
+  "version": "${version}",
+  "name": "Lyrics",
+  "description": "Sends song lyrics in chat line by line.",
+  "authors": ["x2alt"],
+  "environment": "client",
+  "entrypoints": {
+    "meteor": ["x2alt.lyrics.LyricsAddon"]
+  },
+  "custom": {
+    "meteor-client:color": "225,80,160"
+  },
+  "depends": {
+    "java": ">=21",
+    "minecraft": ["${mc_version}"],
+    "meteor-client": "*"
+  }
+}

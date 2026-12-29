@@ -1,0 +1,1 @@
+cd ~/gf; timeout 100 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --audio-driver Dummy --resolution ${R:-1280x720} -s src/wshot.gd -- "$@" 2>&1 | grep -E 'ERROR|SCRIPT|error|world' | head -20

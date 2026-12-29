@@ -1,0 +1,16 @@
+Engine: Godot Engine 4.6 (MIT licence), https://godotengine.org/license
+Copyright (c) 2014-present Godot Engine contributors. Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+
+People: made with the MakeHuman base mesh, skins, hair and clothes, http://www.makehumancommunity.org
+Animations: motion data from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217
+Font: Barlow Condensed, SIL Open Font License 1.1 (see FONT-LICENSE.txt)
+
+Weapon models: 15 guns, the silencer and the 2x sight come from a model pack supplied by the player who asked for this game.
+Its licence is not known, so check it before you share or sell the game. They were re-textured here.
+The iron sights, red dot, holo sight, bat, revolver, minigun, rocket launcher and grabber were made for this game.
+Gun names in the game are made up. No gun maker is connected to this game.
+
+Gun sounds: Free Firearm Sound Library by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney (CC0)
+Other sounds: game-sound-effects collection, including Kenney (CC0), and CC0 clips from Freesound through ESC-50
+Voices: made with the Kokoro speech model (Apache 2.0)
+Everything else (city, shops, cars, props, textures, a few sounds): made for this game

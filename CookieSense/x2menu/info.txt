@@ -1,0 +1,11 @@
+{
+	"Name": "CookieSense",
+	"ID": "x2 bakery",
+	"Author": "x2",
+	"Description": "Cheat menu. Press Insert or click the CS button in the bottom left.",
+	"ModVersion": 1.2,
+	"GameVersion": 2.053,
+	"Date": "25/12/2026",
+	"Dependencies": [],
+	"Disabled": 0
+}

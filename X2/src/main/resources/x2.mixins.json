@@ -1,0 +1,1 @@
+{"required":true,"package":"x2alt.x2.mixin","compatibilityLevel":"JAVA_25","mixins":["BlockBehaviourMixin","BlockItemMixin","SpawnerBlockEntityMixin"],"injectors":{"defaultRequire":1}}

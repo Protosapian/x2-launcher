@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net472</TargetFramework><AssemblyName>RaftSense</AssemblyName><RootNamespace>RaftSense</RootNamespace><Version>1.0.1</Version><LangVersion>latest</LangVersion><EnableDefaultCompileItems>false</EnableDefaultCompileItems><DebugType>none</DebugType><Optimize>true</Optimize><M>/mnt/user-data/uploads/Raft/Raft_Data/Managed/</M><NoWarn>CS0649;MSB3277</NoWarn><AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath><OutputPath>build/</OutputPath></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="$(M)Assembly-CSharp.dll;$(M)FMODUnity.dll;$(M)Unity.InputSystem.dll;$(M)Unity.Netcode.Runtime.dll;$(M)Sirenix.OdinInspector.Attributes.dll;$(M)com.rlabrecque.steamworks.net.dll;$(M)netstandard.dll;$(M)UnityEngine*.dll"><Private>false</Private></Reference>
+    <Reference Include="/tmp/bep/x/BepInEx/core/BepInEx.dll;/tmp/bep/x/BepInEx/core/0Harmony.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

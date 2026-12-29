@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net472</TargetFramework><AssemblyName>RavenSense</AssemblyName><RootNamespace>RavenSense</RootNamespace><Version>1.3.0</Version><LangVersion>latest</LangVersion><EnableDefaultCompileItems>false</EnableDefaultCompileItems><DebugType>none</DebugType><Optimize>true</Optimize><M>/mnt/user-data/uploads/Ravenfield/ravenfield_Data/Managed/</M><NoWarn>CS0649;MSB3277</NoWarn><AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath><OutputPath>build/</OutputPath></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <EmbeddedResource Include="voice/*.wav" LogicalName="voice.%(Filename).wav" />
+    <Reference Include="lib/NLayer.dll"><Private>false</Private></Reference>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="$(M)Assembly-CSharp.dll;$(M)Assembly-CSharp-firstpass.dll;$(M)UnityEngine.dll;$(M)UnityEngine.CoreModule.dll;$(M)UnityEngine.IMGUIModule.dll;$(M)UnityEngine.InputLegacyModule.dll;$(M)UnityEngine.PhysicsModule.dll;$(M)UnityEngine.AnimationModule.dll;$(M)UnityEngine.AudioModule.dll;$(M)UnityEngine.TextRenderingModule.dll;$(M)UnityEngine.ParticleSystemModule.dll;$(M)UnityEngine.UI.dll;$(M)UnityEngine.UIModule.dll;$(M)Unity.Postprocessing.Runtime.dll;$(M)UnityEngine.ImageConversionModule.dll;$(M)UnityEngine.UnityWebRequestModule.dll;$(M)UnityEngine.UnityWebRequestAudioModule.dll;$(M)netstandard.dll"><Private>false</Private></Reference>
+    <Reference Include="/root/bep/x/BepInEx/core/BepInEx.dll;/root/bep/x/BepInEx/core/0Harmony.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

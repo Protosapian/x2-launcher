@@ -1,0 +1,1 @@
+cd ~/gf; LITE=1 GF_SHOT=1 timeout 100 godot --headless --path . --audio-driver Dummy --fixed-fps 60 -s src/play.gd -- "$@" 2>&1 | grep -vE '^$|Godot Engine|leaked|still in use|cleanup|clear \(core' | head -${N:-60}

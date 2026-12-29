@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "normal": [
+   {
+    "model": "skillshop:proto_crystal_block",
+    "y": 0
+   },
+   {
+    "model": "skillshop:proto_crystal_block",
+    "y": 90
+   },
+   {
+    "model": "skillshop:proto_crystal_block",
+    "y": 180
+   },
+   {
+    "model": "skillshop:proto_crystal_block",
+    "y": 270
+   }
+  ]
+ }
+}

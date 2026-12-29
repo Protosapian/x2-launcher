@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"x2-test","version":"1","name":"t","environment":"*","entrypoints":{"fabric-client-gametest":["x2alt.x2.test.X2Test"]}}
