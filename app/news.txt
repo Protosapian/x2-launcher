@@ -1,3 +1,6 @@
+[1.10]
+Added MarketSense for Supermarket Simulator.
+
 [1.9]
 Added KerbalSense for Kerbal Space Program.
 Added LawnSense for Plants vs. Zombies.

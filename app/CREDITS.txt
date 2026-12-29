@@ -1,5 +1,6 @@
 Other people's work inside:
 BepInEx 5.4.23.2, LGPL 2.1: https://github.com/BepInEx/BepInEx
+BepInEx 6 be.794 (in MarketSense), LGPL 2.1: https://github.com/BepInEx/BepInEx
 Unity Doorstop, LGPL 2.1: https://github.com/NeighTools/UnityDoorstop
 HarmonyX and Mono.Cecil, MIT: https://github.com/BepInEx/HarmonyX
 NLayer, MIT: https://github.com/naudio/NLayer

@@ -169,6 +169,23 @@ tested=no
 about=Infinite sun, no seed cooldowns, instant kills, unkillable plants, rapid fire, zombie ESP, waves and game speed. Untick Full Screen in the game's options so the menu shows. Windows may flag this one.
 keys=Insert: menu|End: everything off
 
+[marketsense]
+source=MarketSense
+section=cheats
+kind=bepinex
+name=MarketSense
+game=Supermarket Simulator
+steam=Supermarket Simulator
+version=1.0.0
+url=https://raw.githubusercontent.com/Protosapian/x2-launcher/games/MarketSense-1.0.0.zip
+size=40610343
+piece=47185920
+sha=7a7583c38cd2e8e4439d31bf58874fe5e015a629ca7102d12b230ba12bcfb492
+dll=BepInEx/plugins/MarketSense.dll
+tested=no
+about=Max money, auto restock, auto checkout, unlocks, prices, cleaning, customers and ESP. Works alone or when you host. The first start needs internet and shows nothing for a minute or more, so let it load.
+keys=Insert: menu|F6: game speed|F7: fly|Mouse4: zoom
+
 [skillshop]
 source=SkillShop
 section=mods
