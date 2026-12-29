@@ -27,6 +27,10 @@ Skill Shop (Minecraft 1.8.9, Forge), X2 (Minecraft 26.4.1, Fabric) and Meteor Ly
 
 Gunfield (340 MB) and BLOCKSIDE (216 MB). Press Install in the games tab and the launcher downloads them.
 
+## Found a bug?
+
+Use Report a bug in the launcher's more tab, or [open an issue](https://github.com/Protosapian/x2-launcher/issues/new).
+
 ## Is it safe?
 
 All the code is public, so you can check it or build it yourself: [browse the source](https://github.com/Protosapian/x2-launcher/tree/source) or [download it as a zip](https://github.com/Protosapian/x2-launcher/archive/refs/heads/source.zip). It's free and under the MIT license.
