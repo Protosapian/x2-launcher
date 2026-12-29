@@ -96,6 +96,19 @@ tested=no
 about=Money, instant crops, auto fishing, items, teleports, time, weather and ESP. Works alone or on a farm you host. Puts in the SMAPI mod loader if you don't have it.
 keys=Insert: menu|F6: walk through walls|F7: teleport|F8: mine ladder
 
+[terrasense]
+source=TerraSense
+section=cheats
+kind=tmod
+name=TerraSense
+game=Terraria, tModLoader
+steam=tModLoader
+file=TerraSense-1.0.tmod
+version=1.0
+tested=no
+about=God mode, item spawner, fly, ESP and an aimbot. Works in singleplayer and worlds you host, and turns itself off on other people's servers. Needs tModLoader, which is free on Steam if you own Terraria.
+keys=Insert: menu|F6: fly|Mouse5: teleport
+
 [skillshop]
 source=SkillShop
 section=mods
