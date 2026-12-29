@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net6.0</TargetFramework><AssemblyName>MarketSense</AssemblyName><RootNamespace>MarketSense</RootNamespace><Version>1.0.0</Version><LangVersion>latest</LangVersion><AllowUnsafeBlocks>true</AllowUnsafeBlocks><EnableDefaultCompileItems>false</EnableDefaultCompileItems><DebugType>none</DebugType><Optimize>true</Optimize><Deterministic>true</Deterministic><NoWarn>CS0649;MSB3277;CS0436;NETSDK1138;CA1416</NoWarn><AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath><OutputPath>build/</OutputPath><GenerateDependencyFile>false</GenerateDependencyFile><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion></PropertyGroup>
+  <!-- Build with: dotnet build -c Release -p:Bep="<game folder>/BepInEx" (start the game once with BepInEx first, it makes the interop folder) -->
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <Reference Include="$(Bep)/core/*.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Bep)/interop/*.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

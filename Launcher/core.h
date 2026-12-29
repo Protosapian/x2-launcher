@@ -133,7 +133,7 @@ inline void Enable(const fs::path& mods, const string& name, bool on) {
 inline State Look(const Item& it) {
     State s; string k = it["kind"]; s.offer = it["version"];
     if (k == "bepinex") {
-        if (!FindGame(it["steam"], s)) return s; s.found = true; s.target = s.dir / it["dll"]; s.source = Home / "files" / it["file"];
+        if (!FindGame(it["steam"], s)) return s; s.found = true; s.target = s.dir / it["dll"]; s.get = !it["url"].empty(); if (!s.get) s.source = Home / "files" / it["file"];
         s.on = Exists(s.target); s.installed = (s.on || Exists(Off(s.target))) && Exists(s.dir / "winhttp.dll"); if (s.installed) s.have = FileVersion(s.on ? s.target : Off(s.target)); s.running = Running(s.dir);
     } else if (k == "ue4ss") {
         if (!FindGame(it["steam"], s)) return s; s.found = true; s.target = s.dir / it["mod"] / "enabled.txt"; s.installed = Exists(s.dir / it["mod"] / "Scripts" / "main.lua"); s.on = Exists(s.target); s.source = Home / "files" / it["file"]; if (s.installed) s.have = Marked(s.dir / it["mod"]); s.running = Running(s.dir);
@@ -199,7 +199,7 @@ inline void Unzip(const fs::path& zip, const fs::path& to, std::function<bool(co
 inline string Install(const Item& it, const State& s) {
     string k = it["kind"]; std::error_code e;
     if (s.running) throw std::runtime_error("Close " + (it["steam"].empty() ? it["name"] : it["game"]) + " first.");
-    if (k == "bepinex") { Unzip(s.source, s.dir, [](auto& n) { return n.starts_with("bepinex/config/"); }); fs::remove(Off(s.target), e); return it["name"] + " " + it["version"] + " is in. Press Play."; }
+    if (k == "bepinex") { fs::path z = s.get ? Fetch(it) : s.source; J.part = 0; J.Say(it.id, "Installing..."); Unzip(z, s.dir, [](auto& n) { return n.starts_with("bepinex/config/"); }); if (s.get) fs::remove(z, e); fs::remove(Off(s.target), e); return it["name"] + " " + it["version"] + " is in. Press Play."; }
     if (k == "overlay") { if (Running(s.target.parent_path())) throw std::runtime_error("Close the " + it["name"] + " menu first."); fs::path z = Fetch(it); Unzip(z, s.target.parent_path()); fs::remove(z, e); return it["name"] + " is in. Press Play."; }
     if (k == "folder") {
         if (string l = it["loader"]; !l.empty() && !Exists(s.dir / W(it["run"]))) {

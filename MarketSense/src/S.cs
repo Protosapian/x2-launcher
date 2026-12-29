@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+
+namespace MarketSense
+{
+    public static class S
+    {
+        public static Action<string> Log = s => { };
+        public static Action<string> Do = s => { };
+
+        static readonly Tab tMon = Opts.Tab("Money", 14);
+        static readonly Group m1 = tMon.Group("Money", 0, 0.5f);
+        public static readonly Button MaxB = m1.Button("Max money", () => Do("max money"));
+        public static readonly Check MoneyLock = m1.Check("Never run out").Key(BindMode.AlwaysOn);
+        public static readonly Slider MoneyMin = m1.Slider("Refill below ($)", 100000, 1000, 1000000, "", 1000).When(() => MoneyLock.V);
+        public static readonly Check Free = m1.Check("Everything is free").Key(BindMode.AlwaysOn);
+        public static readonly Slider Income = m1.Slider("Money from customers", 100, 0, 1000, "%", 10);
+        public static readonly TextBox MoneyT = m1.Text("amount");
+        public static readonly Button MoneyAdd = m1.Button("Add this amount", () => Do("add money"));
+        public static readonly Button MoneySet = m1.Button("Set money to this", () => Do("set money"));
+        static readonly Group m2 = tMon.Group("Store level", 0, 0.5f);
+        public static readonly Button LvlMax = m2.Button("Max store level", () => Do("max level"));
+        public static readonly Slider Lvl = m2.Slider("Level", 10, 1, 100);
+        public static readonly Button LvlSet = m2.Button("Set store level", () => Do("set level"));
+        public static readonly Button XpAdd = m2.Button("Add 500 store points", () => Do("add points"));
+        static readonly Note mn1 = m2.Note("Lowering the level locks things again");
+        static readonly Group m3 = tMon.Group("Unlock", 1, 1f);
+        static readonly Note mn2 = m3.Note("These cost nothing.");
+        public static readonly Button UnLic = m3.Button("Unlock every license", () => Do("licenses"));
+        public static readonly Button UpStore = m3.Button("Grow the store once", () => Do("grow store"));
+        public static readonly Button UpStoreAll = m3.Button("Grow the store to max", () => Do("max store"));
+        public static readonly Button UpStor = m3.Button("Open / grow the storage once", () => Do("grow storage"));
+        public static readonly Button UpStorAll = m3.Button("Grow the storage to max", () => Do("max storage"));
+        static readonly Note mn3 = m3.Note("Saving keeps all of this for good, so");
+        static readonly Note mn4 = m3.Note("use a spare save if you want to go back.");
+
+        static readonly Tab tStk = Opts.Tab("Stock", 13);
+        static readonly Group s1 = tStk.Group("Auto restock", 0, 0.55f);
+        public static readonly Check Restock = s1.Check("Auto restock shelves").Key(BindMode.AlwaysOn);
+        public static readonly Slider RestockAt = s1.Slider("Refill a shelf when under", 60, 1, 100, "%");
+        public static readonly Slider RestockSec = s1.Slider("Check shelves every", 2, 0.5f, 30, "s", 0.5f);
+        public static readonly Check RestockPay = s1.Check("Pay the normal price for it");
+        public static readonly Check RestockLog = s1.Check("Say what was restocked");
+        static readonly Note sn1 = s1.Note("Fills every shelf that has a label with");
+        static readonly Note sn2 = s1.Note("that product. No boxes needed.");
+        static readonly Group s2 = tStk.Group("Fill now", 0, 0.45f);
+        public static readonly Button FillB = s2.Button("Refill labeled shelves", () => Do("refill"));
+        public static readonly Button FillAll = s2.Button("Fill empty shelves too", () => Do("fill shelves"));
+        public static readonly Button FillRack = s2.Button("Fill the storage racks", () => Do("fill racks"));
+        public static readonly Button ClearB = s2.Button("Empty every shelf", () => Do("clear shelves"));
+        static readonly Note sn3 = s2.Note("Empty shelves get random products");
+        static readonly Group s3 = tStk.Group("Prices", 1, 1f);
+        public static readonly Check AutoPrice = s3.Check("Set all prices by itself").Key(BindMode.AlwaysOn);
+        public static readonly Slider Markup = s3.Slider("Over market price", 5, -50, 300, "%");
+        public static readonly Button PriceB = s3.Button("Set all prices once", () => Do("prices"));
+        public static readonly Check Always = s3.Check("Customers accept any price").Key(BindMode.AlwaysOn);
+        static readonly Note sn4 = s3.Note("Prices are set again every in-game hour");
+
+        static readonly Tab tChk = Opts.Tab("Checkout", 15);
+        static readonly Group k1 = tChk.Group("Auto checkout", 0, 1f);
+        public static readonly Check Till = k1.Check("Auto checkout").Key(BindMode.AlwaysOn);
+        public static readonly Slider TillScan = k1.Slider("Items per second", 8, 1, 60);
+        public static readonly Slider TillPay = k1.Slider("Take the payment after", 0.8f, 0.2f, 5, "s", 0.1f);
+        public static readonly Check SelfFix = k1.Check("Help stuck self checkouts", true);
+        static readonly Note kn1 = k1.Note("Runs every open checkout that has");
+        static readonly Note kn2 = k1.Note("no cashier, wherever you are.");
+        static readonly Note kn3 = k1.Note("Pauses while a friend is in your store.");
+        static readonly Group k2 = tChk.Group("Staff", 1, 0.5f);
+        public static readonly Check FastCash = k2.Check("Fast cashiers").Key(BindMode.AlwaysOn);
+        public static readonly Check FastStock = k2.Check("Fast restockers").Key(BindMode.AlwaysOn);
+        public static readonly Slider StaffSpd = k2.Slider("Restocker walk speed", 8, 2, 25);
+        static readonly Group k3 = tChk.Group("Customers", 1, 0.5f);
+        public static readonly Button Cust1 = k3.Button("Send in a customer", () => Do("customer"));
+        public static readonly Button Cust10 = k3.Button("Send in 10 customers", () => Do("customers"));
+        public static readonly Check Rush = k3.Check("Extra customers while open").Key(BindMode.AlwaysOn);
+        public static readonly Slider RushSec = k3.Slider("One more every", 5, 1, 60, "s");
+        public static readonly Slider RushMax = k3.Slider("Up to this many", 25, 5, 80);
+        public static readonly Check NoThief = k3.Check("No shoplifters").Key(BindMode.AlwaysOn);
+        public static readonly Button Thief = k3.Button("Send in a shoplifter", () => Do("shoplifter"));
+
+        static readonly Tab tWor = Opts.Tab("World", 11);
+        static readonly Group w1 = tWor.Group("Time", 0, 1f);
+        public static readonly Check ClockStop = w1.Check("Stop the store clock").Key(BindMode.AlwaysOn);
+        public static readonly Check ClockOn = w1.Check("Change clock speed").Key(BindMode.AlwaysOn);
+        public static readonly Slider ClockV = w1.Slider("Clock speed", 50, 5, 1000, "%", 5);
+        public static readonly Check Spd = w1.Check("Change game speed", true).Key(BindMode.Toggle, KeyCode.F6);
+        public static readonly Slider SpdV = w1.Slider("Game speed", 300, 10, 1000, "%", 10);
+        static readonly Note wn1 = w1.Note("Over 400% is heavy on a slow PC");
+        static readonly Group w2 = tWor.Group("Cleaning", 1, 1f);
+        public static readonly Check Clean = w2.Check("Auto clean the store").Key(BindMode.AlwaysOn);
+        public static readonly Check CleanG = w2.Check("Garbage", true);
+        public static readonly Check CleanD = w2.Check("Dirt on the floor", true);
+        public static readonly Check CleanW = w2.Check("Dusty windows", true);
+        public static readonly Button CleanB = w2.Button("Clean now", () => Do("clean"));
+        static readonly Note wn2 = w2.Note("You still get the points for cleaning");
+
+        static readonly Tab tPly = Opts.Tab("Player", 7);
+        static readonly Group y1 = tPly.Group("Movement", 0, 1f);
+        public static readonly Check Run = y1.Check("Run faster").Key(BindMode.AlwaysOn);
+        public static readonly Slider RunV = y1.Slider("Speed", 200, 50, 800, "%", 10);
+        public static readonly Check Jump = y1.Check("Jump higher").Key(BindMode.AlwaysOn);
+        public static readonly Slider JumpV = y1.Slider("Jump height", 3, 1, 20, "m", 0.5f);
+        public static readonly Check Fly = y1.Check("Fly", true).Key(BindMode.Toggle, KeyCode.F7);
+        public static readonly Slider FlyV = y1.Slider("Fly up and down speed", 6, 1, 30);
+        static readonly Note yn1 = y1.Note("Space goes up, Ctrl goes down");
+        static readonly Group y2 = tPly.Group("Camera", 1, 1f);
+        public static readonly Check Fov = y2.Check("Change field of view").Key(BindMode.AlwaysOn);
+        public static readonly Slider FovV = y2.Slider("Field of view", 90, 30, 140);
+        public static readonly Check Zoom = y2.Check("Zoom", true).Key(BindMode.Hold, KeyCode.Mouse3);
+        public static readonly Slider ZoomV = y2.Slider("Zoom field of view", 25, 5, 60);
+
+        static readonly Tab tVis = Opts.Tab("Visuals", 3);
+        static readonly Group v1 = tVis.Group("People", 0, 0.5f);
+        public static readonly Check Esp = v1.Check("People ESP", true).Key(BindMode.AlwaysOn);
+        public static readonly Check EBox = v1.Check("Customers", true).Color(out EBoxC, "95B806FF");
+        public static Col EBoxC;
+        public static readonly Check EThief = v1.Check("Shoplifters", true).Color(out EThiefC, "FF3C46FF");
+        public static Col EThiefC;
+        public static readonly Check EPlayer = v1.Check("Friends", true).Color(out EPlayerC, "46B4FFFF");
+        public static Col EPlayerC;
+        public static readonly Check EState = v1.Check("What they are doing", true);
+        public static readonly Check ELine = v1.Check("Line to shoplifters", true);
+        public static readonly Slider ERange = v1.Slider("Range", 60, 5, 200, "m", 5);
+        static readonly Group v2 = tVis.Group("Things", 0, 0.5f);
+        public static readonly Check Low = v2.Check("Shelves running low").Color(out LowC, "FFAA32FF");
+        public static Col LowC;
+        public static readonly Slider LowAt = v2.Slider("Show a shelf under", 35, 1, 100, "%");
+        public static readonly Check Boxes = v2.Check("Boxes on the floor").Color(out BoxC, "D2B48CFF");
+        public static Col BoxC;
+        public static readonly Check Trash = v2.Check("Garbage and dirt").Color(out TrashC, "B478FFFF");
+        public static Col TrashC;
+        static readonly Group v3 = tVis.Group("Screen", 1, 1f);
+        public static readonly Check Water = v3.Check("Watermark", true);
+        public static readonly Check KeyList = v3.Check("Hotkey list", true);
+        public static readonly Check Indic = v3.Check("Indicators", true);
+        public static readonly Check Stats = v3.Check("Store panel");
+        public static readonly Check Logs = v3.Check("Messages", true);
+
+        static readonly Tab tCfg = Opts.Tab("Config", 8);
+        static readonly Group c1 = tCfg.Group("Presets", 0, 1f);
+        static string[] files = new string[0];
+        public static void Refresh() => files = Opts.Files();
+        public static readonly ListBox CfgList = c1.List("configs", 14, () => files);
+        public static readonly TextBox CfgName = c1.Text("name");
+        static string CfgTarget => CfgName.V.Trim() != "" ? CfgName.V.Trim() : CfgList.Sel < files.Length ? files[CfgList.Sel] : "default";
+        public static readonly Button CfgLoad = c1.Button("Load", () => Log(Opts.LoadFile(CfgTarget) ? "Loaded " + CfgTarget : "No config called " + CfgTarget));
+        public static readonly Button CfgSave = c1.Button("Save", () => { var n = CfgTarget; Opts.SaveFile(n); Refresh(); Log("Saved " + n); });
+        public static readonly Button CfgDel = c1.Button("Delete", () => { var n = CfgTarget; Opts.DeleteFile(n); Refresh(); Log("Deleted " + n); });
+        public static readonly Button CfgReset = c1.Button("Reset", Opts.ResetAll);
+        static readonly Group c2 = tCfg.Group("Menu", 1, 0.5f);
+        public static readonly Check MenuKey = c2.Check("Menu key", true).Key(BindMode.Toggle, KeyCode.Insert);
+        public static readonly Check MenuCol = c2.Check("Menu color", true).Color(out Accent, "95B806FF");
+        public static Col Accent;
+        public static readonly Combo Dpi = c2.Combo("Menu size", 0, "100%", "125%", "150%", "175%", "200%");
+        public static readonly Check LockMenu = c2.Check("Lock menu position");
+        static readonly Group c3 = tCfg.Group("Share", 1, 0.5f);
+        public static readonly Button CfgExp = c3.Button("Export to clipboard", () => { GUIUtility.systemCopyBuffer = Opts.Export(); Log("Copied config"); });
+        public static readonly Button CfgImp = c3.Button("Import from clipboard", () => { Opts.Import(GUIUtility.systemCopyBuffer ?? ""); Log("Imported config"); });
+        static readonly Note cn1 = c3.Note("The preset called default loads");
+        static readonly Note cn2 = c3.Note("by itself when the game starts.");
+
+        public static float Px => 1 + Dpi.V * 0.25f;
+    }
+}
