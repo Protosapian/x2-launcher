@@ -206,6 +206,21 @@ about=God mode, one hit kills, max gold, any item, and normal fights skipped wit
 keys=Insert: menu|F6: walk through walls|F7: skip fight|F8: hold for slow motion
 tip=It plays on its own copy of your save, so your real one isn't touched.|Only works on version 1.08 from Steam. Other versions start without cheats.
 
+[escapistssense]
+source=EscapistsSense
+section=cheats
+kind=bepinex
+name=EscapistsSense
+game=The Escapists 2
+steam=The Escapists 2
+file=EscapistsSense-1.0.0.zip
+version=1.0.0
+dll=BepInEx/plugins/EscapistsSense.dll
+tested=no
+about=God mode, item spawner, instant crafting, teleports, no guard heat, frozen guards, prison clock control and ESP.
+keys=Insert: menu|F6: walk through walls|F7: teleport|F8: freeze guards|F9: freeze the clock|F10: zoom out
+tip=Works solo or when you host co-op. It's off in versus and in other people's games.|Escape times don't go to the leaderboards while it's on.
+
 [skillshop]
 source=SkillShop
 section=mods

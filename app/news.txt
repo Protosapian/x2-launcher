@@ -1,3 +1,6 @@
+[1.14]
+Added EscapistsSense for The Escapists 2.
+
 [1.13]
 All the cheats have been tried now, so the untested marks are gone.
 

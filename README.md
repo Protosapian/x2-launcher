@@ -26,6 +26,7 @@ When something new comes out, the launcher shows an Update button the next time 
 | LawnSense | Plants vs. Zombies | Singleplayer |
 | MarketSense | Supermarket Simulator | Alone or as host |
 | UnderSense | Undertale | Singleplayer |
+| EscapistsSense (untested) | The Escapists 2 | Alone or as host |
 
 ## Mods
 
