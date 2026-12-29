@@ -9,8 +9,8 @@
 struct Color { int r, g, b; };
 inline COLORREF Ref(Color c) { return RGB(c.r, c.g, c.b); }
 
-inline float g_scale = 1;
-inline int Px(float v) { return (int)std::lround(v * g_scale); }
+// The game stretches its 800 by 600 picture to the screen, so the menu is laid out in the game's own pixels.
+inline int Px(float v) { return (int)std::lround(v); }
 
 enum FontId { FONT_TEXT, FONT_BOLD, FONT_SMALL, FONTS };
 inline HFONT g_fonts[FONTS];
@@ -22,7 +22,7 @@ inline void CreateFonts()
             CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH | FF_SWISS, "Verdana");
 }
 
-// A layered window drawn in plain GDI. Pixels left pure black are see-through and let clicks fall into the game.
+// A picture drawn in plain GDI. GDI has no alpha, so pure black means see-through.
 struct Canvas
 {
     HDC dc = nullptr;
@@ -96,14 +96,10 @@ struct Canvas
         GdiFlush();
     }
 
-    void Show(HWND window, int x, int y)
+    void Finish()
     {
         GdiFlush();
         for (int n = 0; n < width * height; n++)
             pixels[n] = (pixels[n] & 0xFFFFFF) ? pixels[n] | 0xFF000000 : 0;
-        POINT to = { x, y }, from = {};
-        SIZE size = { width, height };
-        BLENDFUNCTION blend = { AC_SRC_OVER, 0, 255, AC_SRC_ALPHA };
-        UpdateLayeredWindow(window, nullptr, &to, &size, dc, &from, 0, &blend, ULW_ALPHA);
     }
 };

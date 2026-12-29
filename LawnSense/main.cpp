@@ -1,19 +1,19 @@
+#include "engine.h"
 #include "menu.h"
-#include <shellapi.h>
 
-static HWND g_menuWindow, g_espWindow;
+static const int SCREEN_W = 800, SCREEN_H = 600;
+static std::string g_folder;
 static Canvas g_esp;
-static bool g_open = true, g_hadGame;
-static POINT g_at = { -1, -1 }, g_grab;
-static bool g_moving;
-static FindResult g_found;
+static Picture g_menuPicture, g_espPicture;
+static bool g_open, g_moving, g_shown;
+static POINT g_at = { (SCREEN_W - (int)MENU_W) / 2, (SCREEN_H - (int)MENU_H) / 2 }, g_grab;
+static HWND g_window;
+static WNDPROC g_gameProc;
+static uint32_t g_widgets;
 
 static std::string ConfigPath()
 {
-    char path[MAX_PATH];
-    GetModuleFileNameA(nullptr, path, MAX_PATH);
-    std::string exe = path;
-    return exe.substr(0, exe.find_last_of('\\') + 1) + "lawnsense.ini";
+    return g_folder + "lawnsense.ini";
 }
 
 static void LoadConfig()
@@ -27,6 +27,9 @@ static void LoadConfig()
     g_menuKey = read("menu", "key", g_menuKey);
     g_panicKey = read("menu", "panic key", g_panicKey);
     g_accent = std::clamp(read("menu", "accent", 0), 0, 4);
+    // Shows itself on the very first start only, so people see where it is.
+    g_open = GetFileAttributesA(ini.c_str()) == INVALID_FILE_ATTRIBUTES;
+    g_save = g_open;
 }
 
 static void SaveConfig()
@@ -51,115 +54,76 @@ static void Panic()
     Say("Everything is off.");
 }
 
-static void StartGame()
+static void KeyPressed(int key)
 {
-    if (g_gameState.process)
-        return Say("The game is already running.");
-    bool opened = (INT_PTR)ShellExecuteA(nullptr, "open", "steam://rungameid/3590", nullptr, nullptr, SW_SHOWNORMAL) > 32;
-    Say(opened ? "Asking Steam to start it..." : "Steam didn't open. Start the game yourself.");
-}
-
-static bool GameInFront()
-{
-    HWND front = GetForegroundWindow();
-    return g_gameState.window && (front == g_gameState.window || front == g_menuWindow);
-}
-
-static void BindKey()
-{
-    static int* last;
-    static bool released;
-    if (g_binding != last)
-        last = g_binding, released = false;
-    if (!g_binding)
-        return;
-    int pressed = 0;
-    for (int vk = VK_MBUTTON; vk < 0xFF && !pressed; vk++)
-        if (vk != VK_LBUTTON && vk != VK_RBUTTON && (GetAsyncKeyState(vk) & 0x8000))
-            pressed = vk;
-    if (!released)
+    if (g_binding)
     {
-        released = !pressed;
+        bool clear = key == VK_ESCAPE || key == VK_BACK || key == VK_DELETE;
+        // Without a menu key there would be no way to open the menu again.
+        if (!clear)
+            *g_binding = key;
+        else if (g_binding != &g_menuKey)
+            *g_binding = 0;
+        g_binding = nullptr;
+        g_dirty = g_save = true;
         return;
     }
-    if (!pressed)
-        return;
-    bool clear = pressed == VK_ESCAPE || pressed == VK_BACK || pressed == VK_DELETE;
-    // Without a menu key there would be no way to open the menu again.
-    if (!clear)
-        *g_binding = pressed;
-    else if (g_binding != &g_menuKey)
-        *g_binding = 0;
-    g_binding = nullptr;
-    g_dirty = g_save = true;
-}
-
-static bool Pressed(int key, bool& wasDown)
-{
-    bool down = key && (GetAsyncKeyState(key) & 0x8000);
-    bool pressed = down && !wasDown;
-    wasDown = down;
-    return pressed;
-}
-
-static void Hotkeys()
-{
-    static bool menuDown, panicDown;
-    bool wasBinding = g_binding;
-    BindKey();
-    bool listen = !wasBinding && (GameInFront() || !g_gameState.process);
-    if (Pressed(g_menuKey, menuDown) && listen)
-        g_open = !g_open, g_dirty = true;
-    if (Pressed(g_panicKey, panicDown) && listen)
+    if (key == g_menuKey)
+        g_open = !g_open, g_dirty = true, g_moving = false, g_mouse = {}, g_dragging = nullptr;
+    if (key == g_panicKey)
         Panic();
     for (auto& t : g_toggles)
-        if (Pressed(t.key, t.wasDown) && listen && g_gameState.process)
+        if (t.key == key)
             t.on = !t.on, g_dirty = g_save = true;
 }
 
-static void Attach()
+// Returns true when the menu took the message, so the game never sees clicks meant for it.
+static bool MenuMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    static ULONGLONG next, gone;
-    ULONGLONG now = GetTickCount64();
-    if (g_gameState.process)
+    if ((message == WM_KEYDOWN || message == WM_SYSKEYDOWN) && !(lParam & 1 << 30))
     {
-        if (WaitForSingleObject(g_gameState.process, 0) == WAIT_TIMEOUT && IsWindow(g_gameState.window))
-            return;
-        g_gameState.Close();
-        g_scene = {};
-        g_freeChanged = g_speedChanged = false;
-        g_dirty = true;
-        gone = now;
+        bool mine = g_binding || (int)wParam == g_menuKey || (int)wParam == g_panicKey;
+        KeyPressed((int)wParam);
+        return mine;
     }
-    if (g_hadGame && gone && now - gone > 5000)
-        g_quit = true;
-    if (now < next)
-        return;
-    next = now + 1000;
-    FindResult found = FindGame(g_gameState);
-    if (found == FIND_OK)
-        g_hadGame = true, gone = 0;
-    if (found != g_found)
-        g_found = found, g_dirty = true;
+    if (message < WM_MOUSEFIRST || message > WM_MOUSELAST)
+        return false;
+    int button = message == WM_MBUTTONDOWN ? VK_MBUTTON : message == WM_XBUTTONDOWN ? HIWORD(wParam) == XBUTTON1 ? VK_XBUTTON1 : VK_XBUTTON2 : 0;
+    if (button)
+        KeyPressed(button);
+    if (!g_open || !g_widgets || message == WM_MOUSEWHEEL)
+        return false;
+
+    int x = (short)LOWORD(lParam), y = (short)HIWORD(lParam);
+    RemapMouse(g_widgets, x, y);
+    if (g_moving)
+        g_at = { std::clamp<LONG>(x - g_grab.x, 40 - g_menu.width, SCREEN_W - 40), std::clamp<LONG>(y - g_grab.y, 0, SCREEN_H - 20) };
+    g_mouse.x = x - g_at.x, g_mouse.y = y - g_at.y;
+    bool over = Hover(0, 0, g_menu.width, g_menu.height), held = g_mouse.down;
+    if (over || held)
+        g_dirty = true;
+    if (message == WM_LBUTTONUP && held)
+    {
+        ReleaseCapture();
+        g_mouse.down = g_moving = false;
+        g_dragging = nullptr;
+    }
+    if ((message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK) && over)
+    {
+        SetCapture(window);
+        g_mouse.down = g_mouse.clicked = true;
+        g_binding = nullptr;
+        g_moving = g_mouse.y < Px(18);
+        g_grab = { g_mouse.x, g_mouse.y };
+    }
+    return over || held;
 }
 
-// The game draws an 800 by 600 picture and stretches it to fit its window.
-struct View { int x, y, w, h; float scale; };
-static View GameView()
+static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    RECT r = {};
-    POINT corner = {};
-    GetClientRect(g_gameState.window, &r);
-    ClientToScreen(g_gameState.window, &corner);
-    float scale = std::min(r.right / 800.f, r.bottom / 600.f);
-    return { corner.x, corner.y, (int)r.right, (int)r.bottom, scale };
-}
-
-static bool FullScreen(const View& v)
-{
-    MONITORINFO monitor = { sizeof(monitor) };
-    GetMonitorInfoA(MonitorFromWindow(g_gameState.window, MONITOR_DEFAULTTONEAREST), &monitor);
-    return v.w >= monitor.rcMonitor.right - monitor.rcMonitor.left && v.h >= monitor.rcMonitor.bottom - monitor.rcMonitor.top;
+    if (window == g_window && MenuMessage(window, message, wParam, lParam))
+        return 0;
+    return CallWindowProcA(g_gameProc, window, message, wParam, lParam);
 }
 
 static void Bar(int x, int y, int w, float part, Color c)
@@ -184,27 +148,24 @@ static void Panel(int x, int y, int w, int h)
     Rainbow(g_esp, x + 4, y + 4, w - 8, 1);
 }
 
-static void DrawEsp(const View& v)
+static void DrawEsp()
 {
-    g_esp.Resize(v.w, v.h);
+    g_esp.Resize(SCREEN_W, SCREEN_H);
     g_esp.Clear();
-    int left = (int)((v.w - 800 * v.scale) / 2), top = (int)((v.h - 600 * v.scale) / 2);
-    auto X = [&](float x) { return left + (int)(x * v.scale); };
-    auto Y = [&](float y) { return top + (int)(y * v.scale); };
     auto centered = [&](const std::string& text, int x, int y, Color c) { g_esp.Text(text, x - g_esp.TextWidth(text) / 2, y, c, FONT_TEXT, true); };
 
     for (auto& p : g_scene.plants)
     {
         float part = (float)p.health / p.healthMax;
-        Bar(X(p.x + 15.f), Y(p.y + 78.f), (int)(50 * v.scale), part, HealthColor(part));
+        Bar(p.x + 15, p.y + 78, 50, part, HealthColor(part));
     }
     for (auto& s : g_scene.vases)
-        centered(s.text, X(s.x + 40.f), Y(s.y + 45.f), s.bad ? Color{ 255, 90, 90 } : Color{ 140, 255, 110 });
+        centered(s.text, s.x + 40, s.y + 45, s.bad ? Color{ 255, 90, 90 } : Color{ 140, 255, 110 });
     for (auto& z : g_scene.zombies)
     {
-        int x = X(z.x), y = Y(z.y), w = (int)(z.w * v.scale), h = (int)(z.h * v.scale);
+        int x = (int)z.x, y = (int)z.y, w = (int)z.w, h = (int)z.h;
         Color c = z.charmed ? Color{ 200, 110, 255 } : z.type == ZOMBIE_BOSS ? Color{ 230, 60, 200 } : Color{ 255, 70, 70 };
-        if (x > v.w || w < 1 || h < 1)
+        if (x > SCREEN_W || w < 1 || h < 1)
             continue;
         if (On(BOX))
         {
@@ -230,7 +191,7 @@ static void DrawEsp(const View& v)
     if (On(WATERMARK))
     {
         std::string tail = " | " + (g_scene.playing ? Num(g_scene.alive) + " zombies" : std::string("menu"));
-        int a = g_esp.TextWidth("lawn", FONT_BOLD), b = g_esp.TextWidth("sense", FONT_BOLD), w = a + b + g_esp.TextWidth(tail) + 20, x = v.w - w - 8;
+        int a = g_esp.TextWidth("lawn", FONT_BOLD), b = g_esp.TextWidth("sense", FONT_BOLD), w = a + b + g_esp.TextWidth(tail) + 20, x = SCREEN_W - w - 8;
         Panel(x, 34, w, Px(24));
         g_esp.Text("lawn", x + 10, 34 + Px(6), { 235, 235, 235 }, FONT_BOLD);
         g_esp.Text("sense", x + 10 + a, 34 + Px(6), Accent(), FONT_BOLD);
@@ -241,7 +202,7 @@ static void DrawEsp(const View& v)
     {
         std::vector<std::pair<std::string, std::string>> rows = { { "Wave", Num(g_scene.wave) + " / " + Num(g_scene.waves) },
             { "Next in", g_scene.wave >= g_scene.waves ? "-" : Num(std::max(0, g_scene.nextWave) / 100) + "s" }, { "Alive", Num(g_scene.alive) } };
-        int w = Px(120), h = Px(14) + line * (int)rows.size(), x = v.w - w - 8, y = 34 + Px(30);
+        int w = Px(120), h = Px(14) + line * (int)rows.size(), x = SCREEN_W - w - 8, y = 34 + Px(30);
         Panel(x, y, w, h);
         for (size_t n = 0; n < rows.size(); n++)
         {
@@ -252,7 +213,7 @@ static void DrawEsp(const View& v)
     }
     if (On(KEYLIST))
     {
-        int y = v.h - 34;
+        int y = SCREEN_H - 34;
         for (int id = 0; id < TOGGLES; id++)
             if (g_toggles[id].on && g_toggles[id].key)
             {
@@ -260,156 +221,95 @@ static void DrawEsp(const View& v)
                 y -= line;
             }
     }
-    g_esp.Show(g_espWindow, v.x, v.y);
+    g_esp.Finish();
 }
 
-static LRESULT CALLBACK MenuProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+static bool Refresh()
 {
-    switch (message)
-    {
-    // Taking the focus would make the game pause itself on every click.
-    case WM_MOUSEACTIVATE:
-        return MA_NOACTIVATE;
-    case WM_LBUTTONDOWN:
-        SetCapture(window);
-        g_mouse = { (short)LOWORD(lParam), (short)HIWORD(lParam), true, true, false };
-        g_binding = nullptr;
-        if (g_mouse.y < Px(18))
-        {
-            g_moving = true;
-            g_grab = { g_mouse.x, g_mouse.y };
-        }
-        g_dirty = true;
-        return 0;
-    case WM_LBUTTONUP:
-        ReleaseCapture();
-        g_mouse.down = g_moving = false;
-        g_dragging = nullptr;
-        g_dirty = true;
-        return 0;
-    case WM_MOUSEMOVE:
-    {
-        g_mouse.x = (short)LOWORD(lParam), g_mouse.y = (short)HIWORD(lParam);
-        if (g_moving)
-        {
-            POINT cursor;
-            GetCursorPos(&cursor);
-            g_at = { cursor.x - g_grab.x, cursor.y - g_grab.y };
-        }
-        TRACKMOUSEEVENT track = { sizeof(track), TME_LEAVE, window, 0 };
-        TrackMouseEvent(&track);
-        g_dirty = true;
-        return 0;
-    }
-    case WM_MOUSELEAVE:
-        if (!g_mouse.down)
-            g_mouse.x = g_mouse.y = -1;
-        g_dirty = true;
-        return 0;
-    case WM_SETCURSOR:
-        SetCursor(LoadCursor(nullptr, IDC_ARROW));
-        return TRUE;
-    case WM_CLOSE:
-        g_quit = true;
-        return 0;
-    }
-    return DefWindowProcA(window, message, wParam, lParam);
-}
-
-static void Draw()
-{
-    static ULONGLONG nextEsp, nextMenu;
-    static bool espShown, menuShown, wasFull;
-    ULONGLONG now = GetTickCount64();
-    bool attached = g_gameState.process, front = GameInFront();
-    View view = attached ? GameView() : View{};
-
-    bool espWanted = attached && front && !IsIconic(g_gameState.window) && view.w > 0 && view.h > 0;
-    if (espWanted && now >= nextEsp)
-    {
-        nextEsp = now + 16;
-        DrawEsp(view);
-    }
-    if (espWanted != espShown)
-        ShowWindow(g_espWindow, (espShown = espWanted) ? SW_SHOWNOACTIVATE : SW_HIDE);
-
-    bool full = attached && FullScreen(view);
-    if (full != wasFull)
-        wasFull = full, g_dirty = true;
-    std::string status = attached ? full ? "Untick Full Screen in the game's options if this flickers." : g_scene.playing ? "Hooked. In a level." : "Hooked. Start a level."
-        : g_found == FIND_DENIED ? "Windows blocked access. Run both the same way (admin or not)." : g_found == FIND_WRONG_VERSION ? "Wrong game version. This needs the Steam one, 1.2.0.1096." : "Waiting for Plants vs. Zombies.";
-    if (status != g_status)
-        g_status = status, g_dirty = true;
+    static ULONGLONG nextEsp;
     static bool hadNote;
-    bool note = now < g_noteUntil;
-    if (note != hadNote)
-        hadNote = note, g_dirty = true;
-
-    bool menuWanted = g_open && (!attached || front);
-    if (menuWanted && (g_dirty || !menuShown) && now >= nextMenu)
+    ULONGLONG now = GetTickCount64();
+    bool changed = false;
+    if (now >= nextEsp)
     {
-        nextMenu = now + 16;
+        nextEsp = now + 33;
+        DrawEsp();
+        changed = g_espPicture.Update(g_esp);
+    }
+    std::string status = g_scene.playing ? "In a level." : "Start a level.";
+    bool note = now < g_noteUntil;
+    if (status != g_status || note != hadNote)
+        g_status = status, hadNote = note, g_dirty = true;
+    if (g_open && g_dirty)
+    {
         g_dirty = false;
         bool clicked = g_mouse.clicked;
         DrawMenu();
         if (clicked)
             DrawMenu();
-        if (g_at.x == -1)
-        {
-            RECT work;
-            SystemParametersInfoA(SPI_GETWORKAREA, 0, &work, 0);
-            g_at = { (work.right - g_menu.width) / 2, (work.bottom - g_menu.height) / 2 };
-        }
-        g_menu.Show(g_menuWindow, g_at.x, g_at.y);
+        g_menu.Finish();
+        g_menuPicture.Update(g_menu);
+        changed = true;
     }
-    if (menuWanted != menuShown)
-        ShowWindow(g_menuWindow, (menuShown = menuWanted) ? SW_SHOWNOACTIVATE : SW_HIDE);
+    if (g_open != g_shown)
+        g_shown = g_open, changed = true;
+    return changed;
 }
 
-int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int)
+// Stands in for the game's call to WidgetManager::DrawScreen, on the game's own thread.
+static bool __thiscall DrawScreen(uint32_t widgets)
 {
-    CreateMutexA(nullptr, FALSE, "LawnSenseMenu");
-    if (GetLastError() == ERROR_ALREADY_EXISTS)
+    static bool ready;
+    if (!ready)
     {
-        MessageBoxA(nullptr, "LawnSense is already running. Press Insert in the game to open it.", "LawnSense", MB_OK);
-        return 0;
+        ready = true;
+        CreateFonts();
+        LoadConfig();
+        g_panic = Panic;
     }
-    SetProcessDPIAware();
-    HDC screen = GetDC(nullptr);
-    g_scale = std::max(1.f, GetDeviceCaps(screen, LOGPIXELSY) / 96.f);
-    ReleaseDC(nullptr, screen);
-    CreateFonts();
-    LoadConfig();
-    g_startGame = StartGame;
-    g_panic = Panic;
-
-    WNDCLASSA type = {};
-    type.lpfnWndProc = MenuProc;
-    type.hInstance = instance;
-    type.lpszClassName = "LawnSense";
-    RegisterClassA(&type);
-    DWORD style = WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_NOACTIVATE;
-    g_espWindow = CreateWindowExA(style | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW, "LawnSense", "LawnSense overlay", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, instance, nullptr);
-    g_menuWindow = CreateWindowExA(style | WS_EX_APPWINDOW, "LawnSense", "LawnSense", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, instance, nullptr);
-
-    while (!g_quit)
+    g_widgets = widgets;
+    // The game makes a new window when it goes in or out of full screen.
+    HWND window = (HWND)g_gameState.Read<uint32_t>(AppPointer() + at::app::Window);
+    if (window && window != g_window)
     {
-        MSG message;
-        while (PeekMessageA(&message, nullptr, 0, 0, PM_REMOVE))
-        {
-            TranslateMessage(&message);
-            DispatchMessageA(&message);
-        }
-        Attach();
-        Hotkeys();
-        if (g_gameState.process)
-            RunCheats();
-        Draw();
-        if (g_save && !g_mouse.down)
-            g_save = false, SaveConfig();
-        MsgWaitForMultipleObjects(0, nullptr, FALSE, g_gameState.process ? 5 : 30, QS_ALLINPUT);
+        g_window = window;
+        g_gameProc = (WNDPROC)SetWindowLongPtrA(window, GWLP_WNDPROC, (LONG_PTR)WindowProc);
     }
-    PutBack();
-    SaveConfig();
-    return 0;
+
+    RunCheats();
+    bool changed = Refresh();
+    // The game only repaints what it thinks has changed, which would leave old boxes behind.
+    if (changed)
+        MarkAllDirty(widgets);
+    bool drew = CallDrawScreen(widgets);
+    if (drew || changed)
+    {
+        Graphics screen(g_gameState.Read<uint32_t>(widgets + at::widgets::Image));
+        screen.Draw(g_espPicture, 0, 0);
+        if (g_open)
+            screen.Draw(g_menuPicture, g_at.x, g_at.y);
+    }
+    if (g_save && !g_mouse.down)
+        g_save = false, SaveConfig();
+    return drew || changed;
+}
+
+BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID)
+{
+    if (reason != DLL_PROCESS_ATTACH)
+        return TRUE;
+    DisableThreadLibraryCalls(self);
+    char path[MAX_PATH];
+    GetModuleFileNameA(self, path, MAX_PATH);
+    g_folder = path;
+    g_folder.resize(g_folder.find_last_of('\\') + 1);
+    // Every sound call is passed on to the game's own file by name, which only works from the right folder once it is loaded.
+    LoadLibraryA((g_folder + "bass_real.dll").c_str());
+    if (!RightVersion())
+        return TRUE;
+    // The game unloads its sound file before it is done drawing and cleaning up pictures.
+    HMODULE pinned;
+    GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCSTR)&DrawScreen, &pinned);
+    HookDrawScreen(&DrawScreen);
+    return TRUE;
 }

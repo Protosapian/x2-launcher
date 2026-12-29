@@ -11,9 +11,11 @@ using Bytes = std::vector<uint8_t>;
 namespace at
 {
     constexpr uint32_t App = 0x731C50;
-    namespace app { constexpr uint32_t FrameMs = 0x4B4, Board = 0x868, Mode = 0x918, Scene = 0x91C, FreePlanting = 0x934, Player = 0x94C; }
+    namespace app { constexpr uint32_t Window = 0x374, FrameMs = 0x4B4, Board = 0x868, Mode = 0x918, Scene = 0x91C, FreePlanting = 0x934, Player = 0x94C; }
     namespace board { constexpr uint32_t Zombies = 0xA8, Plants = 0xC4, Coins = 0xFC, Mowers = 0x118, GridItems = 0x134, Seeds = 0x15C, Paused = 0x17C,
         Fog = 0x4E0, Sun = 0x5578, WaveCount = 0x557C, Wave = 0x5594, NextWave = 0x55B4; }
+    namespace widgets { constexpr uint32_t List = 0x18, Image = 0x70; }
+    namespace widget { constexpr uint32_t Dirty = 0x3C; }
     namespace player { constexpr uint32_t Money = 0x54; }
 }
 
@@ -51,33 +53,33 @@ struct Entry
     bool b(uint32_t offset) const { return data[offset] != 0; }
 };
 
+inline void WriteCode(uint32_t address, const Bytes& bytes)
+{
+    DWORD before;
+    if (!VirtualProtect((void*)address, bytes.size(), PAGE_EXECUTE_READWRITE, &before))
+        return;
+    memcpy((void*)address, bytes.data(), bytes.size());
+    VirtualProtect((void*)address, bytes.size(), before, &before);
+    FlushInstructionCache(GetCurrentProcess(), (void*)address, bytes.size());
+}
+
 struct Game
 {
-    HANDLE process = nullptr;
-    HWND window = nullptr;
     bool patched[PATCH_COUNT] = {};
 
     bool ReadBytes(uint32_t address, void* out, size_t size) const
     {
-        SIZE_T got = 0;
-        return address && ReadProcessMemory(process, (void*)(uintptr_t)address, out, size, &got) && got == size;
+        if (address)
+            memcpy(out, (void*)address, size);
+        return address;
     }
-    template <class T> T Read(uint32_t address) const { T value{}; if (!ReadBytes(address, &value, sizeof(T))) return T{}; return value; }
-    template <class T> void Write(uint32_t address, T value) const { WriteProcessMemory(process, (void*)(uintptr_t)address, &value, sizeof(T), nullptr); }
+    template <class T> T Read(uint32_t address) const { T value{}; ReadBytes(address, &value, sizeof(T)); return value; }
+    template <class T> void Write(uint32_t address, T value) const { memcpy((void*)address, &value, sizeof(T)); }
 
     bool Is(const Bytes& bytes, uint32_t address) const
     {
         Bytes now(bytes.size());
         return ReadBytes(address, now.data(), now.size()) && now == bytes;
-    }
-
-    // Sites may still hold our own change if the menu was killed last time, so that counts as a match too.
-    bool RightVersion() const
-    {
-        for (auto& p : PATCHES)
-            if (!Is(p.original, p.address) && !Is(p.changed, p.address))
-                return false;
-        return true;
     }
 
     void SetPatch(PatchId id, bool on)
@@ -90,13 +92,7 @@ struct Game
             const Bytes& want = on ? p.changed : p.original;
             if (p.id != id || !Is(on ? p.original : p.changed, p.address))
                 continue;
-            void* site = (void*)(uintptr_t)p.address;
-            DWORD before;
-            if (!VirtualProtectEx(process, site, want.size(), PAGE_EXECUTE_READWRITE, &before))
-                continue;
-            WriteProcessMemory(process, site, want.data(), want.size(), nullptr);
-            VirtualProtectEx(process, site, want.size(), before, &before);
-            FlushInstructionCache(process, site, want.size());
+            WriteCode(p.address, want);
         }
     }
 
@@ -117,52 +113,4 @@ struct Game
                 visit(entry);
         }
     }
-
-    void Close()
-    {
-        if (process)
-            CloseHandle(process);
-        *this = Game();
-    }
 };
-
-enum FindResult { FIND_NOTHING, FIND_OK, FIND_DENIED, FIND_WRONG_VERSION };
-
-inline FindResult FindGame(Game& game)
-{
-    struct Search { std::vector<HWND> windows; } search;
-    EnumWindows([](HWND window, LPARAM found) -> BOOL {
-        char title[128] = {}, type[64] = {};
-        GetWindowTextA(window, title, sizeof(title));
-        GetClassNameA(window, type, sizeof(type));
-        if (IsWindowVisible(window) && !strcmp(type, "MainWindow") && strstr(title, "Plants vs. Zombies"))
-            ((Search*)found)->windows.push_back(window);
-        return TRUE;
-    }, (LPARAM)&search);
-
-    FindResult result = FIND_NOTHING;
-    for (HWND window : search.windows)
-    {
-        DWORD id = 0;
-        GetWindowThreadProcessId(window, &id);
-        Game candidate;
-        candidate.window = window;
-        candidate.process = OpenProcess(PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, id);
-        if (!candidate.process)
-        {
-            result = FIND_DENIED;
-            continue;
-        }
-        if (candidate.RightVersion())
-        {
-            for (auto& p : PATCHES)
-                if (candidate.Is(p.changed, p.address))
-                    candidate.patched[p.id] = true;
-            game = candidate;
-            return FIND_OK;
-        }
-        candidate.Close();
-        result = FIND_WRONG_VERSION;
-    }
-    return result;
-}

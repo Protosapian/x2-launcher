@@ -15,10 +15,10 @@ inline Canvas g_menu;
 inline int g_tab;
 inline int g_menuKey = VK_INSERT, g_panicKey = VK_END;
 inline int* g_binding;
-inline bool g_dirty = true, g_save, g_quit;
+inline bool g_dirty = true, g_save;
 inline std::string g_status, g_note;
 inline ULONGLONG g_noteUntil;
-inline std::function<void()> g_startGame, g_panic;
+inline std::function<void()> g_panic;
 
 struct Mouse { int x = -1, y = -1; bool down = false, clicked = false, rightClicked = false; };
 inline Mouse g_mouse;
@@ -266,7 +266,7 @@ inline void DrawMenu()
         Group money("Money", LEFT, TOP + 176, W, 92);
         money.Slide(MONEY, "$" + Num(g_sliders[MONEY].value));
         if (money.Button("Set my money"))
-            Say(SetMoney() ? "Money set to $" + Num(g_sliders[MONEY].value) + "." : "Start the game and pick a profile first.");
+            Say(SetMoney() ? "Money set to $" + Num(g_sliders[MONEY].value) + "." : "Pick a profile first.");
     }
     else if (g_tab == 1)
     {
@@ -310,12 +310,10 @@ inline void DrawMenu()
     }
     else
     {
-        Group game("Game", LEFT, TOP, W, 104);
+        Group game("Game", LEFT, TOP, W, 76);
         game.Check(SPEED);
         game.Slide(SPEED_STEP, SPEED_NAMES[g_sliders[SPEED_STEP].value]);
-        if (game.Button("Start the game"))
-            g_startGame();
-        Group menu("Menu", RIGHT, TOP, W, 158);
+        Group menu("Menu", RIGHT, TOP, W, 118);
         menu.Key("Menu key", &g_menuKey);
         menu.Key("Turn everything off", &g_panicKey);
         menu.y += Px(6);
@@ -323,8 +321,6 @@ inline void DrawMenu()
             g_accent = (g_accent + 1) % 5, g_dirty = g_save = true;
         if (menu.Button("Turn everything off"))
             g_panic();
-        if (menu.Button("Close LawnSense"))
-            g_quit = true;
     }
 
     bool note = GetTickCount64() < g_noteUntil;

@@ -17,7 +17,7 @@ static ID3D11Device* dev; static ID3D11DeviceContext* ctx; static IDXGISwapChain
 static HWND wnd; static float K = 1; static std::atomic<bool> quit{ false }; static int hot = 3;
 static ImFont* fText, * fBold, * fBig;
 static constexpr float WW = 900, HH = 590, SIDE = 92;
-static const char* VERSION = "1.10";
+static const char* VERSION = "1.11";
 struct Theme { const char* name; ImU32 accent; ImVec4 tint; ImU32 line[3]; };
 static const Theme THEMES[] = {
     { "Skeet", IM_COL32(159, 202, 43, 255), { 1, 1, 1, 1 }, { IM_COL32(55, 177, 218, 255), IM_COL32(204, 70, 205, 255), IM_COL32(204, 227, 54, 255) } },
@@ -164,6 +164,11 @@ static void Detail(const Item& it, State& s) {
     }
     cy += 26; cy += Wrap(cx, cy, cw, G(165), it["about"]) + 8; if (string t = it["tested"]; !t.empty()) cy += Wrap(cx, cy, cw, IM_COL32(230, 170, 70, 255), t == "no" ? "Untested: nobody has tried this one in the real game yet." : t) + 8;
     if (string q = it["keys"]; !q.empty()) { float kx = cx; std::stringstream ss(q); string one; while (std::getline(ss, one, '|')) { float tw = Wide(one.c_str()) + 14; if (kx + tw > cx + cw) { kx = cx; cy += 23; } Box(kx, cy, tw, 19, G(12)); Box(kx + 1, cy + 1, tw - 2, 17, G(33)); Text(kx + 7, cy + 2, G(150), one.c_str()); kx += tw + 6; } cy += 28; }
+    if (string q = it["tip"]; !q.empty()) {
+        std::stringstream ss(q); string one; float top = cy, ty = cy + 6; vector<string> tips; while (std::getline(ss, one, '|')) tips.push_back(one);
+        float th = 7; for (auto& l : tips) th += fText->CalcTextSizeA(fText->FontSize, 9999, (cw - 54) * K, l.c_str()).y / K + 5;
+        Box(cx, top, cw, th, G(12)); Box(cx + 1, top + 1, cw - 2, th - 2, G(30)); Box(cx, top, 2, th, GREEN); Text(cx + 12, ty, GREEN, "Tip", fBold); for (auto& l : tips) ty += Wrap(cx + 44, ty, cw - 54, G(195), l) + 5; cy += th + 9;
+    }
     if (p) {
         Text(cx, cy + 3, G(165), "Profile"); float bx = cx + 56, bw = cw - 56; bool o; ImGui::PushID(it.id.c_str()); if (Hit("prof", bx, cy, bw, 21, &o)) ImGui::OpenPopup("list"); Box(bx, cy, bw, 21, G(12)); Fade(bx + 1, cy + 1, bw - 2, 19, o ? 42 : 34, o ? 36 : 28); Text(bx + 9, cy + 3, G(200), p->name.c_str()); ImVec2 q = P(bx + bw - 14, cy + 9); D->AddTriangleFilled(q, { q.x + 6 * K, q.y }, { q.x + 3 * K, q.y + 4 * K }, G(150));
         ImGui::SetNextWindowPos(P(bx, cy + 22)); ImGui::SetNextWindowSize({ bw * K, 0 }); ImGui::SetNextWindowSizeConstraints({ 0, 0 }, { 9999, 140 * K });
@@ -210,6 +215,7 @@ static void Draw() {
     for (int i = 0; i < (int)v.size(); i++) {
         float y = 62 - up + i * 52.f; bool h; if (Hit(v[i]->id.c_str(), x + 3, y, 212, 48, &h)) sel[tab] = i; bool on = sel[tab] == i; if (on || h) Box(x + 3, y, 212, 48, G(on ? 33 : 28)); if (on) Box(x + 3, y, 2, 48, GREEN);
         auto [k, t] = Status(*v[i], st[v[i]->id]); Text(x + 16, y + 8, G(on ? 240 : 195), (*v[i])["name"].c_str(), fBold); Dot(x + 16, y + 29, k); Text(x + 30, y + 25, G(135), t.c_str());
+        if (!(*v[i])["tip"].empty()) { float tw = Wide("tip"); Box(x + 192 - tw, y + 8, tw + 10, 17, G(12)); Box(x + 193 - tw, y + 9, tw + 8, 15, G(38)); Text(x + 197 - tw, y + 9, GREEN, "tip"); }
     }
     if (all > room) Box(x + 212, 58 + up / all * room, 2, room * room / all, G(68)); D = old; ImGui::EndChild();
     if (!v.empty()) Detail(*v[std::min(sel[tab], (int)v.size() - 1)], st[v[std::min(sel[tab], (int)v.size() - 1)]->id]); else Text(x + 242, 54, G(165), Items.empty() ? "library.txt is missing. Unzip the whole folder again." : "Nothing here yet.");

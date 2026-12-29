@@ -2,7 +2,7 @@
 #include "game.h"
 #include <algorithm>
 
-struct Toggle { const char* id; const char* label; bool on; int key = 0; bool wasDown = false; };
+struct Toggle { const char* id; const char* label; bool on; int key = 0; };
 struct Slider { const char* id; const char* label; int value, min, max, step; const char* suffix; };
 
 enum ToggleId { SUN, COOLDOWN, FREE, ANYWHERE, COLLECT, UNKILLABLE, RAPID, FASTSUN, RECHARGE, AWAKE,
@@ -267,7 +267,7 @@ inline void RunCheats()
     {
         int fog[63];
         if (g.ReadBytes(board + at::board::Fog, fog, sizeof(fog)) && std::any_of(fog, fog + 63, [](int f) { return f > 0; }))
-            WriteProcessMemory(g.process, (void*)(uintptr_t)(board + at::board::Fog), std::vector<int>(63).data(), sizeof(fog), nullptr);
+            memset((void*)(board + at::board::Fog), 0, sizeof(fog));
     }
     RunPlants(g, board);
     RunZombies(g, board, playingZombies);
@@ -279,20 +279,4 @@ inline void RunCheats()
             if (c.i(coin::Type) >= 1 && c.i(coin::Type) <= 6 && !c.b(coin::Collected) && c.i(coin::Motion) != 5)
                 g.Write<int>(c.address + coin::Motion, 5);
         });
-}
-
-inline void PutBack()
-{
-    if (!g_gameState.process)
-        return;
-    for (int id = 0; id < PATCH_COUNT; id++)
-        g_gameState.SetPatch((PatchId)id, false);
-    if (uint32_t app = AppPointer())
-    {
-        if (g_freeChanged)
-            g_gameState.Write<uint8_t>(app + at::app::FreePlanting, 0);
-        if (g_speedChanged)
-            g_gameState.Write<int>(app + at::app::FrameMs, 10);
-    }
-    g_freeChanged = g_speedChanged = false;
 }

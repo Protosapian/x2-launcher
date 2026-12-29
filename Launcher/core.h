@@ -88,6 +88,11 @@ inline string FileVersion(const fs::path& p) {
     char t[64]; snprintf(t, 64, "%d.%d.%d", HIWORD(i->dwFileVersionMS), LOWORD(i->dwFileVersionMS), HIWORD(i->dwFileVersionLS)); string s = t; if (s.size() > 4 && s.ends_with(".0")) s.resize(s.size() - 2); return s;
 }
 
+inline bool Ours(const fs::path& p, const string& name) {
+    DWORD h, n = GetFileVersionInfoSizeW(p.c_str(), &h); if (!n) return false;
+    string b(n, 0); wchar_t* v; UINT l; return GetFileVersionInfoW(p.c_str(), 0, n, b.data()) && VerQueryValueW(b.data(), L"\\StringFileInfo\\040904E4\\ProductName", (void**)&v, &l) && l && v == W(name);
+}
+
 inline bool Running(const fs::path& dir) {
     HANDLE s = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0); PROCESSENTRY32W e{ sizeof e }; bool r = false; string d = Low(U(dir)) + "\\";
     for (BOOL k = Process32FirstW(s, &e); k && !r; k = Process32NextW(s, &e)) {
@@ -139,6 +144,8 @@ inline State Look(const Item& it) {
         if (!FindGame(it["steam"], s)) return s; s.found = true; s.target = s.dir / it["mod"] / "enabled.txt"; s.installed = Exists(s.dir / it["mod"] / "Scripts" / "main.lua"); s.on = Exists(s.target); s.source = Home / "files" / it["file"]; if (s.installed) s.have = Marked(s.dir / it["mod"]); s.running = Running(s.dir);
     } else if (k == "overlay") {
         if (!FindGame(it["steam"], s)) return s; s.found = true; s.get = true; s.target = Local / it["exe"]; s.installed = Exists(s.target); if (s.installed) s.have = Marked(s.target.parent_path()); s.on = !Exists(Home / (it.id + ".off")); s.running = Running(s.dir);
+    } else if (k == "proxy") {
+        if (!FindGame(it["steam"], s)) return s; s.found = s.get = true; s.target = s.dir / it["dll"]; fs::path off = s.dir / (it["name"] + ".off"); s.on = Ours(s.target, it["name"]); s.installed = s.on || Exists(off); if (s.installed) s.have = FileVersion(s.on ? s.target : off); s.running = Running(s.dir);
     } else if (k == "folder") {
         if (!FindGame(it["steam"], s)) return s; s.found = true; s.source = Home / "files" / it["file"]; s.target = s.dir / fs::path(it["mod"]).make_preferred(); s.on = Exists(s.target); s.installed = s.on || Exists(Parked(s.target)); if (s.installed) s.have = Marked(s.on ? s.target : Parked(s.target)); s.running = Running(s.dir);
     } else if (k == "tmod") {
@@ -201,6 +208,16 @@ inline string Install(const Item& it, const State& s) {
     if (s.running) throw std::runtime_error("Close " + (it["steam"].empty() ? it["name"] : it["game"]) + " first.");
     if (k == "bepinex") { fs::path z = s.get ? Fetch(it) : s.source; J.part = 0; J.Say(it.id, "Installing..."); Unzip(z, s.dir, [](auto& n) { return n.starts_with("bepinex/config/"); }); if (s.get) fs::remove(z, e); fs::remove(Off(s.target), e); return it["name"] + " " + it["version"] + " is in. Press Play."; }
     if (k == "overlay") { if (Running(s.target.parent_path())) throw std::runtime_error("Close the " + it["name"] + " menu first."); fs::path z = Fetch(it); Unzip(z, s.target.parent_path()); fs::remove(z, e); return it["name"] + " is in. Press Play."; }
+    if (k == "proxy") {
+        fs::path real = s.dir / it["real"], off = s.dir / (it["name"] + ".off"), old = it["old"].empty() ? fs::path() : Local / it["old"], tmp = Home / "backup" / it.id;
+        if (!old.empty() && Running(old)) throw std::runtime_error("Close the old " + it["name"] + " menu first.");
+        if (!Exists(s.target) && !Exists(real)) throw std::runtime_error(it["dll"] + " is missing from the game. In Steam, right click the game, Properties, Installed Files, and verify them.");
+        if (s.on && !Exists(real)) throw std::runtime_error(it["real"] + " is missing from the game. Verify the game's files in Steam, then install again.");
+        fs::path z = Fetch(it); fs::remove_all(tmp, e); fs::create_directories(tmp, e); Unzip(z, tmp); fs::remove(z, e); bool swap = !s.on && Exists(s.target);
+        fs::path fresh = s.dir / (it["name"] + ".x2new"); fs::copy_file(tmp / it["dll"], fresh, fs::copy_options::overwrite_existing, e); if (e) throw Fail("Couldn't write to the game folder.", e);
+        if (swap) Move(s.target, real); try { Move(fresh, s.target); } catch (...) { if (swap) fs::rename(real, s.target, e); fs::remove(fresh, e); throw; }
+        fs::remove(off, e); fs::remove_all(tmp, e); if (!old.empty()) fs::remove_all(old, e); return it["name"] + " is in. Press Play.";
+    }
     if (k == "folder") {
         if (string l = it["loader"]; !l.empty() && !Exists(s.dir / W(it["run"]))) {
             Unzip(Home / "files" / l, s.dir); string c = it["copy"]; size_t q = c.find('|');
@@ -234,6 +251,10 @@ inline string Switch(const Item& it, const State& s, bool on) {
     if (k == "overlay") { if (on) { std::error_code e; fs::remove(Home / (it.id + ".off"), e); } else std::ofstream(Home / (it.id + ".off")) << "off"; return say; }
     if (s.running) throw std::runtime_error("Close " + it["game"] + " first.");
     if (k == "tmod") { Enable(s.target.parent_path(), it["name"], on); return say; }
+    if (k == "proxy") {
+        fs::path real = s.dir / it["real"], off = s.dir / (it["name"] + ".off"), from = on ? s.target : real; if (!Exists(from)) throw std::runtime_error("The game's own " + it["dll"] + " is missing. Verify the game's files in Steam.");
+        if (on) { Move(s.target, real); Move(off, s.target); } else { Move(s.target, off); Move(real, s.target); } return say;
+    }
     if (k == "folder") { on ? Move(Parked(s.target), s.target) : Move(s.target, Parked(s.target)); return say; }
     if (k == "jar") { const Profile& p = s.profiles[s.pick]; string n = U(p.jar); Move(p.jar, on ? W(n.substr(0, n.size() - 9)) : p.jar.wstring() + L".disabled"); return it["name"] + (on ? " is on in " : " is off in ") + p.name + "."; }
     if (k == "ue4ss" && on && !Exists(Off(s.target))) { std::ofstream(s.target) << "1"; return say; }
