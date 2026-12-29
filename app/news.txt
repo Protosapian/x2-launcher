@@ -1,3 +1,6 @@
+[1.13]
+All the cheats have been tried now, so the untested marks are gone.
+
 [1.12]
 Added UnderSense for Undertale.
 

@@ -18,14 +18,14 @@ When something new comes out, the launcher shows an Update button the next time 
 | HalfSense | Half-Life 2 | Singleplayer |
 | SandSense | Garry's Mod | Singleplayer and games you host |
 | CookieSense | Cookie Clicker | Singleplayer |
-| StardewSense (untested) | Stardew Valley | Solo or hosting. Visuals only on a friend's farm |
-| TerraSense (untested) | Terraria, tModLoader | Singleplayer and worlds you host |
-| PeopleSense (untested on Windows) | People Playground | Singleplayer |
-| BoxSense (untested) | WorldBox | Singleplayer |
-| KerbalSense (untested) | Kerbal Space Program | Singleplayer |
-| LawnSense (untested) | Plants vs. Zombies | Singleplayer |
-| MarketSense (untested) | Supermarket Simulator | Alone or as host |
-| UnderSense (untested) | Undertale | Singleplayer |
+| StardewSense | Stardew Valley | Solo or hosting. Visuals only on a friend's farm |
+| TerraSense | Terraria, tModLoader | Singleplayer and worlds you host |
+| PeopleSense | People Playground | Singleplayer |
+| BoxSense | WorldBox | Singleplayer |
+| KerbalSense | Kerbal Space Program | Singleplayer |
+| LawnSense | Plants vs. Zombies | Singleplayer |
+| MarketSense | Supermarket Simulator | Alone or as host |
+| UnderSense | Undertale | Singleplayer |
 
 ## Mods
 
