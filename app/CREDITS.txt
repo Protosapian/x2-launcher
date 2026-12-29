@@ -8,3 +8,6 @@ miniz, MIT: https://github.com/richgel999/miniz
 nlohmann/json, MIT: https://github.com/nlohmann/json
 stb_image, public domain: https://github.com/nothings/stb
 RavenSense kill voices: LJ Speech (public domain) through Piper
+
+UE4SS (in DeadSense), MIT: https://github.com/UE4SS-RE/RE-UE4SS
+Gunfield and BLOCKSIDE have their own CREDITS.txt in their folders.

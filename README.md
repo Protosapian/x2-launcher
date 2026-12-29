@@ -14,6 +14,7 @@ When something new comes out, the launcher shows an Update button the next time 
 | --- | --- | --- |
 | RavenSense | Ravenfield | Matches against bots |
 | RaftSense | Raft | Solo or hosting. Visuals only in someone else's world |
+| DeadSense | SurrounDead | Singleplayer |
 | HalfSense | Half-Life 2 | Singleplayer |
 | SandSense | Garry's Mod | Singleplayer and games you host |
 | CookieSense | Cookie Clicker | Singleplayer |
@@ -21,6 +22,16 @@ When something new comes out, the launcher shows an Update button the next time 
 ## Mods
 
 Skill Shop (Minecraft 1.8.9, Forge), X2 (Minecraft 26.4.1, Fabric) and Meteor Lyrics (Minecraft 1.21.4, Meteor Client). They go into a CurseForge profile you pick.
+
+## Games
+
+Gunfield (340 MB) and BLOCKSIDE (216 MB). Press Install in the games tab and the launcher downloads them.
+
+## Is it safe?
+
+All the code is public, so you can check it or build it yourself: [browse the source](https://github.com/Protosapian/x2-launcher/tree/source) or [download it as a zip](https://github.com/Protosapian/x2-launcher/archive/refs/heads/source.zip). It's free and under the MIT license.
+
+Windows may flag some of these files. So far it has flagged GarrySense, which was taken out, and HalfSense. HalfSense isn't in the launcher's zip, it only downloads when you press Install on it.
 
 Other people's work used here is listed in [CREDITS.txt](app/CREDITS.txt).
 All vibecoded by claude. 

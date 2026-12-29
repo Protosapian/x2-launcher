@@ -1,4 +1,5 @@
 [ravensense]
+source=RavenSense
 section=cheats
 kind=bepinex
 name=RavenSense
@@ -11,6 +12,7 @@ about=Ragebot, anti-aim, backtrack, ESP, chams, custom player models and kill vo
 keys=Insert: menu|Mouse5: third person
 
 [raftsense]
+source=RaftSense
 section=cheats
 kind=bepinex
 name=RaftSense
@@ -23,28 +25,36 @@ about=Loot ESP, hand chams, auto collect, cook, fish and farm, god mode, fly and
 keys=Insert: menu|F6: fly|F7: back to raft|Mouse5: third person|Mouse4: zoom
 
 [deadsense]
+source=DeadSense
 section=cheats
 kind=ue4ss
 name=DeadSense
 game=SurrounDead
 steam=SurrounDead
+file=DeadSense-1.0.zip
+version=1.0
 mod=SurrounDead/Binaries/Win64/ue4ss/Mods/X2Cheatz
-about=Skeleton ESP, aimbot, autofire, bhop, custom models and more. It's the menu that was already in your SurrounDead folder.
+about=Skeleton ESP, aimbot, autofire, bhop, custom models and more for singleplayer. It keeps other UE4SS mods you already have.
 keys=Insert: menu
 
 [halfsense]
+source=HalfSense
 section=cheats
 kind=overlay
 name=HalfSense
 game=Half-Life 2
 steam=Half-Life 2
-file=HalfSense-1.1.zip
-version=1.1
+version=1.1.1
+url=https://raw.githubusercontent.com/Protosapian/x2-launcher/games/HalfSense-1.1.1.zip
+size=958075
+piece=47185920
+sha=18a2086f255af0f71fe798e08d15b94caf6d4330e599f05ddadc4b387fc17448
 exe=X2HL2/X2HL2.exe
-about=Spawn menu with the game's props, chams and cheats on top of Half-Life 2. Play starts the menu and the game in a borderless window.
+about=Spawn menu with the game's props, chams and cheats on top of Half-Life 2. Play starts the menu and the game in a borderless window. Windows may flag this one.
 keys=Insert: menu|B: props
 
 [sandsense]
+source=SandSense
 section=cheats
 kind=folder
 name=SandSense
@@ -57,6 +67,7 @@ about=Lua menu with an NPC aimbot, visuals, movement and fun stuff. Works in sin
 keys=Insert: menu
 
 [cookiesense]
+source=CookieSense
 section=cheats
 kind=folder
 name=CookieSense
@@ -69,6 +80,7 @@ about=Cheat menu for Cookie Clicker. You can also open it with the CS button in 
 keys=Insert: menu
 
 [skillshop]
+source=SkillShop
 section=mods
 kind=jar
 name=Skill Shop
@@ -81,6 +93,7 @@ loader=forge
 about=SkyBlock style singleplayer world with islands, bosses, pets, gems, drills, hundreds of tools and the Forge.
 
 [x2]
+source=X2
 section=mods
 kind=jar
 name=X2
@@ -94,6 +107,7 @@ needs=fabric-api
 about=Singleplayer Donut SMP: stackable loot spawners, /shop and /sell.
 
 [lyrics]
+source=MeteorLyrics
 section=mods
 kind=jar
 name=Meteor Lyrics
@@ -107,20 +121,32 @@ needs=meteor-client
 about=Sends song lyrics in chat line by line, from a YouTube link or lyrics you paste.
 
 [gunfield]
+source=Gunfield
 section=games
 kind=zip
 name=Gunfield
 game=Standalone game
 zip=Gunfield-*-windows.zip
+version=0.4.1
+url=https://raw.githubusercontent.com/Protosapian/x2-launcher/games/Gunfield-0.4.1-windows.zip
+size=356934265
+piece=47185920
+sha=918d2e6c02929f9023f78e144b3c80c975e98f0fa573c2b18269db1cd55be707
 exe=Gunfield/Gunfield.exe
 about=Realistic gun sandbox: DayZ style weapons and movement, props, soldiers and animals.
 
 [blockside]
+source=BLOCKSIDE
 section=games
 kind=zip
 name=BLOCKSIDE
 game=Standalone game
 zip=BLOCKSIDE-*-windows.zip
+version=1.5
+url=https://raw.githubusercontent.com/Protosapian/x2-launcher/games/BLOCKSIDE-1.5-windows.zip
+size=225702813
+piece=47185920
+sha=0d4e4b1e5dac5ba591a7fbd96ef44a14515dedab69f7165e128c33f1010d7901
 exe=BLOCKSIDE/BLOCKSIDE.exe
 about=Open city sandbox with guns, cars, cops, gangs, jobs and a spawn menu.
 
