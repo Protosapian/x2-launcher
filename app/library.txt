@@ -1,0 +1,145 @@
+[ravensense]
+section=cheats
+kind=bepinex
+name=RavenSense
+game=Ravenfield
+steam=Ravenfield
+file=RavenSense-1.3.zip
+version=1.3
+dll=BepInEx/plugins/RavenSense/RavenSense.dll
+about=Ragebot, anti-aim, backtrack, ESP, chams, custom player models and kill voices. Bots only: it switches itself off if a multiplayer mod is in.
+keys=Insert: menu|Mouse5: third person
+
+[raftsense]
+section=cheats
+kind=bepinex
+name=RaftSense
+game=Raft
+steam=Raft
+file=RaftSense-1.0.1.zip
+version=1.0.1
+dll=BepInEx/plugins/RaftSense.dll
+about=Loot ESP, hand chams, auto collect, cook, fish and farm, god mode, fly and item spawning. Everything works solo or when you host, visuals only in someone else's world.
+keys=Insert: menu|F6: fly|F7: back to raft|Mouse5: third person|Mouse4: zoom
+
+[garrysense]
+section=cheats
+kind=garrysense
+name=GarrySense
+game=Garry's Mod
+steam=GarrysMod
+file=GarrySense-1.1.zip
+version=1.1
+about=Hand and gun chams, skies, tracers, crosshair and overlay. Visuals only. Play puts your saved looks in, then starts GMod in a borderless window.
+keys=Insert: menu
+
+[deadsense]
+section=cheats
+kind=ue4ss
+name=DeadSense
+game=SurrounDead
+steam=SurrounDead
+mod=SurrounDead/Binaries/Win64/ue4ss/Mods/X2Cheatz
+about=Skeleton ESP, aimbot, autofire, bhop, custom models and more. It's the menu that was already in your SurrounDead folder.
+keys=Insert: menu
+
+[halfsense]
+section=cheats
+kind=overlay
+name=HalfSense
+game=Half-Life 2
+steam=Half-Life 2
+file=HalfSense-1.1.zip
+version=1.1
+exe=X2HL2/X2HL2.exe
+about=Spawn menu with the game's props, chams and cheats on top of Half-Life 2. Play starts the menu and the game in a borderless window.
+keys=Insert: menu|B: props
+
+[sandsense]
+section=cheats
+kind=folder
+name=SandSense
+game=Garry's Mod
+steam=GarrysMod
+file=SandSense-1.1.zip
+version=1.1
+mod=garrysmod/addons/x2menu
+about=Lua menu with an NPC aimbot, visuals, movement and fun stuff. Works in singleplayer and games you host, not on other people's servers.
+keys=Insert: menu
+
+[cookiesense]
+section=cheats
+kind=folder
+name=CookieSense
+game=Cookie Clicker
+steam=Cookie Clicker
+file=CookieSense-1.2.zip
+version=1.2
+mod=resources/app/mods/local/x2menu
+about=Cheat menu for Cookie Clicker. You can also open it with the CS button in the bottom left.
+keys=Insert: menu
+
+[skillshop]
+section=mods
+kind=jar
+name=Skill Shop
+game=Minecraft 1.8.9, Forge
+file=SkillShop-1.8.9-2.8.0.jar
+prefix=SkillShop-1.8.9-
+version=2.8.0
+minecraft=1.8.9
+loader=forge
+about=SkyBlock style singleplayer world with islands, bosses, pets, gems, drills, hundreds of tools and the Forge.
+
+[x2]
+section=mods
+kind=jar
+name=X2
+game=Minecraft 26.4.1, Fabric
+file=X2-1.0.5.jar
+prefix=X2-
+version=1.0.5
+minecraft=26.4.1
+loader=fabric
+needs=fabric-api
+about=Singleplayer Donut SMP: stackable loot spawners, /shop and /sell.
+
+[lyrics]
+section=mods
+kind=jar
+name=Meteor Lyrics
+game=Minecraft 1.21.4, Meteor Client
+file=lyrics-addon-1.0.0.jar
+prefix=lyrics-addon-
+version=1.0.0
+minecraft=1.21.4
+loader=fabric
+needs=meteor-client
+about=Sends song lyrics in chat line by line, from a YouTube link or lyrics you paste.
+
+[gunfield]
+section=games
+kind=zip
+name=Gunfield
+game=Standalone game
+zip=Gunfield-*-windows.zip
+exe=Gunfield/Gunfield.exe
+about=Realistic gun sandbox: DayZ style weapons and movement, props, soldiers and animals.
+
+[blockside]
+section=games
+kind=zip
+name=BLOCKSIDE
+game=Standalone game
+zip=BLOCKSIDE-*-windows.zip
+exe=BLOCKSIDE/BLOCKSIDE.exe
+about=Open city sandbox with guns, cars, cops, gangs, jobs and a spawn menu.
+
+[grassrange]
+section=games
+kind=zip
+name=Grass Range
+game=Standalone game
+zip=GrassRange-*-windows.zip
+exe=GrassRange/GrassRange.exe
+about=Seven animated guns on a flat grass range with targets.
