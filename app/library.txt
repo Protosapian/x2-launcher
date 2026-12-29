@@ -109,6 +109,20 @@ tested=no
 about=God mode, item spawner, fly, ESP and an aimbot. Works in singleplayer and worlds you host, and turns itself off on other people's servers. Needs tModLoader, which is free on Steam if you own Terraria.
 keys=Insert: menu|F6: fly|Mouse5: teleport
 
+[peoplesense]
+source=PeopleSense
+section=cheats
+kind=bepinex
+name=PeopleSense
+game=People Playground
+steam=People Playground
+file=PeopleSense-1.0.zip
+version=1.0
+dll=BepInEx/plugins/PeopleSense.dll
+tested=Untested on Windows: it runs in the real game, but only on Linux so far.
+about=16 powers like black hole, meteor and laser eyes, a spawner for every item, and time you can stop or rewind. Play as any person, make them immortal or start team fights.
+keys=Insert: menu|B: use power|I: meteor|P: play as person|O: stop time|N: rewind|L: spawn
+
 [skillshop]
 source=SkillShop
 section=mods

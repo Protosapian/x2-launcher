@@ -1,3 +1,6 @@
+[1.7]
+Added PeopleSense for People Playground.
+
 [1.6]
 Added TerraSense for Terraria (tModLoader).
 

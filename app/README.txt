@@ -1,4 +1,4 @@
-x2 launcher 1.6
+x2 launcher 1.7
 
 Open x2.exe. Keep the files, art and library.txt next to it.
 

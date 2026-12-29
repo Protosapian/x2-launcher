@@ -20,6 +20,7 @@ When something new comes out, the launcher shows an Update button the next time 
 | CookieSense | Cookie Clicker | Singleplayer |
 | StardewSense (untested) | Stardew Valley | Solo or hosting. Visuals only on a friend's farm |
 | TerraSense (untested) | Terraria, tModLoader | Singleplayer and worlds you host |
+| PeopleSense (untested on Windows) | People Playground | Singleplayer |
 
 ## Mods
 
