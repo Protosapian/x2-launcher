@@ -52,6 +52,7 @@ sha=18a2086f255af0f71fe798e08d15b94caf6d4330e599f05ddadc4b387fc17448
 exe=X2HL2/X2HL2.exe
 args=-windowed -noborder
 about=Spawn menu with the game's props, chams and cheats on top of Half-Life 2. Play starts the menu and the game in a borderless window. Windows may flag this one.
+tip=Start the game with Play in here. It opens in a borderless window, and the menu needs that to show on top.
 keys=Insert: menu|B: props
 
 [sandsense]
@@ -95,6 +96,7 @@ run=StardewModdingAPI.exe
 copy=Stardew Valley.deps.json|StardewModdingAPI.deps.json
 tested=no
 about=Money, instant crops, auto fishing, items, teleports, time, weather and ESP. Works alone or on a farm you host. Puts in the SMAPI mod loader if you don't have it.
+tip=Start the game with Play in here, not from Steam, or the menu won't load.|Money and items save with your farm, so use a spare save if you care about yours.
 keys=Insert: menu|F6: walk through walls|F7: teleport|F8: mine ladder
 
 [terrasense]
@@ -107,7 +109,8 @@ steam=tModLoader
 file=TerraSense-1.0.tmod
 version=1.0
 tested=no
-about=God mode, item spawner, fly, ESP and an aimbot. Works in singleplayer and worlds you host, and turns itself off on other people's servers. Needs tModLoader, which is free on Steam if you own Terraria.
+about=God mode, item spawner, fly, ESP and an aimbot. Works in singleplayer and worlds you host, and turns itself off on other people's servers.
+tip=This runs in tModLoader, not normal Terraria. It's free on Steam if you own Terraria, and Play opens it for you.
 keys=Insert: menu|F6: fly|Mouse5: teleport
 
 [peoplesense]
@@ -122,6 +125,7 @@ version=1.0
 dll=BepInEx/plugins/PeopleSense.dll
 tested=Untested on Windows: it runs in the real game, but only on Linux so far.
 about=16 powers like black hole, meteor and laser eyes, a spawner for every item, and time you can stop or rewind. Play as any person, make them immortal or start team fights.
+tip=Rewind can't bring back things that were broken or deleted.
 keys=Insert: menu|B: use power|I: meteor|P: play as person|O: stop time|N: rewind|L: spawn
 
 [boxsense]
@@ -134,8 +138,9 @@ steam=worldbox
 file=BoxSense-1.0.zip
 version=1.0
 dll=BepInEx/plugins/BoxSense.dll
-tested=Untested: the menu opens in the real game, but nobody has tried the cheats in a world yet. Save your world first.
+tested=Untested: the menu opens in the real game, but nobody has tried the cheats in a world yet.
 about=God powers at your cursor, maxed out units, spawning of units, buildings and bombs, time speed, ages, wars and unit ESP.
+tip=Save your world before you use it.
 keys=Insert: menu|B: power|I: second power|J: act on unit|K: control unit|L: spawn
 
 [kerbalsense]
@@ -150,24 +155,28 @@ version=1.0.0
 mod=GameData/KerbalSense
 tested=Untested: the menu opens in the real game, but nobody has tried the cheats in flight yet.
 about=Infinite fuel, no crash damage, teleport to any planet, flying, rocket boost, ESP, gravity and time control, career money and science.
+tip=Save your game before you teleport or change career money.
 keys=Insert: menu|Y: fly|Mouse5: boost|Mouse4: slow motion|;: stop dead
 
 [lawnsense]
 source=LawnSense
 section=cheats
-kind=overlay
+kind=proxy
 name=LawnSense
 game=Plants vs. Zombies
 steam=Plants Vs Zombies
-version=1.0
-url=https://raw.githubusercontent.com/Protosapian/x2-launcher/games/LawnSense-1.0.zip
-size=130656
+version=2.0
+url=https://raw.githubusercontent.com/Protosapian/x2-launcher/games/LawnSense-2.0.zip
+size=150466
 piece=47185920
-sha=494e45d853abe8dd93ec3a92e9b4f1a715e0ab13a501554c950afec4d5bf2e51
-exe=LawnSense/LawnSense.exe
+sha=4c2c9cc39459556394533ab2f5b4f4bed7e61ada4a75fe31ae85eefc12dd0f33
+dll=bass.dll
+real=bass_real.dll
+old=LawnSense
 tested=no
-about=Infinite sun, no seed cooldowns, instant kills, unkillable plants, rapid fire, zombie ESP, waves and game speed. Untick Full Screen in the game's options so the menu shows. Windows may flag this one.
+about=Infinite sun, no seed cooldowns, instant kills, zombie ESP, waves and game speed, in a menu inside the game. Windows may flag this one.
 keys=Insert: menu|End: everything off
+tip=Set my money changes your real profile.|No sound? Verify the game's files in Steam, then press Install again.
 
 [marketsense]
 source=MarketSense
@@ -183,7 +192,8 @@ piece=47185920
 sha=7a7583c38cd2e8e4439d31bf58874fe5e015a629ca7102d12b230ba12bcfb492
 dll=BepInEx/plugins/MarketSense.dll
 tested=no
-about=Max money, auto restock, auto checkout, unlocks, prices, cleaning, customers and ESP. Works alone or when you host. The first start needs internet and shows nothing for a minute or more, so let it load.
+about=Max money, auto restock, auto checkout, unlocks, prices, cleaning, customers and ESP. Works alone or when you host.
+tip=The first start shows nothing for a minute or two and needs internet. Let it load. It does that again after a game update.|Money and unlocks save with your store, so use a spare save if you care about yours.
 keys=Insert: menu|F6: game speed|F7: fly|Mouse4: zoom
 
 [skillshop]
