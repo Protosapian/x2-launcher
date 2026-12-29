@@ -90,7 +90,9 @@ inline string FileVersion(const fs::path& p) {
 
 inline bool Ours(const fs::path& p, const string& name) {
     DWORD h, n = GetFileVersionInfoSizeW(p.c_str(), &h); if (!n) return false;
-    string b(n, 0); wchar_t* v; UINT l; return GetFileVersionInfoW(p.c_str(), 0, n, b.data()) && VerQueryValueW(b.data(), L"\\StringFileInfo\\040904E4\\ProductName", (void**)&v, &l) && l && v == W(name);
+    string b(n, 0); if (!GetFileVersionInfoW(p.c_str(), 0, n, b.data())) return false;
+    for (auto q : { L"\\StringFileInfo\\040904E4\\ProductName", L"\\StringFileInfo\\040904b0\\ProductName" }) { wchar_t* v; UINT l; if (VerQueryValueW(b.data(), q, (void**)&v, &l) && l && v == W(name)) return true; }
+    return false;
 }
 
 inline bool Running(const fs::path& dir) {
@@ -139,7 +141,7 @@ inline State Look(const Item& it) {
     State s; string k = it["kind"]; s.offer = it["version"];
     if (k == "bepinex") {
         if (!FindGame(it["steam"], s)) return s; s.found = true; s.target = s.dir / it["dll"]; s.get = !it["url"].empty(); if (!s.get) s.source = Home / "files" / it["file"];
-        s.on = Exists(s.target); s.installed = (s.on || Exists(Off(s.target))) && (!it["dll"].starts_with("BepInEx/") || Exists(s.dir / "winhttp.dll")); if (s.installed) s.have = FileVersion(s.on ? s.target : Off(s.target)); s.running = Running(s.dir);
+        bool own = !it["dll"].starts_with("BepInEx/"); s.on = Exists(s.target) && (!own || Ours(s.target, it["name"])); s.installed = (s.on || Exists(Off(s.target))) && (own || Exists(s.dir / "winhttp.dll")); if (s.installed) s.have = FileVersion(s.on ? s.target : Off(s.target)); s.running = Running(s.dir);
     } else if (k == "ue4ss") {
         if (!FindGame(it["steam"], s)) return s; s.found = true; s.target = s.dir / it["mod"] / "enabled.txt"; s.installed = Exists(s.dir / it["mod"] / "Scripts" / "main.lua"); s.on = Exists(s.target); s.source = Home / "files" / it["file"]; if (s.installed) s.have = Marked(s.dir / it["mod"]); s.running = Running(s.dir);
     } else if (k == "overlay") {
@@ -206,7 +208,7 @@ inline void Unzip(const fs::path& zip, const fs::path& to, std::function<bool(co
 inline string Install(const Item& it, const State& s) {
     string k = it["kind"]; std::error_code e;
     if (s.running) throw std::runtime_error("Close " + (it["steam"].empty() ? it["name"] : it["game"]) + " first.");
-    if (k == "bepinex") { fs::path z = s.get ? Fetch(it) : s.source; J.part = 0; J.Say(it.id, "Installing..."); Unzip(z, s.dir, [](auto& n) { return n.starts_with("bepinex/config/"); }); if (s.get) fs::remove(z, e); fs::remove(Off(s.target), e); return it["name"] + " " + it["version"] + " is in. Press Play."; }
+    if (k == "bepinex") { if (!s.on && Exists(s.target)) throw std::runtime_error("Another mod already uses " + U(s.target.filename()) + " in " + it["game"] + ". Take that out first."); fs::path z = s.get ? Fetch(it) : s.source; J.part = 0; J.Say(it.id, "Installing..."); Unzip(z, s.dir, [](auto& n) { return n.starts_with("bepinex/config/"); }); if (s.get) fs::remove(z, e); fs::remove(Off(s.target), e); return it["name"] + " " + it["version"] + " is in. Press Play."; }
     if (k == "overlay") { if (Running(s.target.parent_path())) throw std::runtime_error("Close the " + it["name"] + " menu first."); fs::path z = Fetch(it); Unzip(z, s.target.parent_path()); fs::remove(z, e); return it["name"] + " is in. Press Play."; }
     if (k == "proxy") {
         fs::path real = s.dir / it["real"], off = s.dir / (it["name"] + ".off"), old = it["old"].empty() ? fs::path() : Local / it["old"], tmp = Home / "backup" / it.id;
@@ -258,6 +260,7 @@ inline string Switch(const Item& it, const State& s, bool on) {
     if (k == "folder") { on ? Move(Parked(s.target), s.target) : Move(s.target, Parked(s.target)); return say; }
     if (k == "jar") { const Profile& p = s.profiles[s.pick]; string n = U(p.jar); Move(p.jar, on ? W(n.substr(0, n.size() - 9)) : p.jar.wstring() + L".disabled"); return it["name"] + (on ? " is on in " : " is off in ") + p.name + "."; }
     if (k == "ue4ss" && on && !Exists(Off(s.target))) { std::ofstream(s.target) << "1"; return say; }
+    if (on && Exists(s.target)) throw std::runtime_error("Another mod already uses " + U(s.target.filename()) + " in " + it["game"] + ". Take that out first.");
     on ? Move(Off(s.target), s.target) : Move(s.target, Off(s.target)); return say;
 }
 
