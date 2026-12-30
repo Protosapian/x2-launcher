@@ -17,7 +17,7 @@ static ID3D11Device* dev; static ID3D11DeviceContext* ctx; static IDXGISwapChain
 static HWND wnd; static float K = 1; static std::atomic<bool> quit{ false }; static int hot = 3;
 static ImFont* fText, * fBold, * fBig;
 static constexpr float WW = 900, HH = 590, SIDE = 92;
-static const char* VERSION = "1.18";
+static const char* VERSION = "1.19";
 struct Theme { const char* name; ImU32 accent; ImVec4 tint; ImU32 line[3]; };
 static const Theme THEMES[] = {
     { "Skeet", IM_COL32(159, 202, 43, 255), { 1, 1, 1, 1 }, { IM_COL32(55, 177, 218, 255), IM_COL32(204, 70, 205, 255), IM_COL32(204, 227, 54, 255) } },
@@ -180,7 +180,7 @@ static void Detail(const Item& it, State& s) {
     float by = y + gh - 48; string msg = J.Text(it.id);
     if (!msg.empty()) { float mh = fText->CalcTextSizeA(fText->FontSize, 9999, cw * K, msg.c_str()).y / K; Wrap(cx, by - 10 - mh, cw, J.bad ? IM_COL32(235, 100, 90, 255) : FINE, msg); }
     if (busy && J.part > 0 && !msg.empty()) { Box(cx, by - 7, cw, 5, G(12)); Box(cx + 1, by - 6, (cw - 2) * J.part, 3, GREEN); }
-    string cur = jar && p ? p->have : s.have; bool src = s.get || !s.source.empty(), upd = have && src && !cur.empty() && Compare(cur, s.offer) < 0, can = ready && !busy; vector<std::tuple<string, bool, bool, std::function<void()>>> b;
+    string cur = jar && p ? p->have : s.have; bool src = (s.get || !s.source.empty()) && it["broken"].empty(), upd = have && src && !cur.empty() && Compare(cur, s.offer) < 0, can = ready && !busy; vector<std::tuple<string, bool, bool, std::function<void()>>> b;
     auto install = [&] { Do(it, s, "Installing...", Install); }; auto play = [&] { Do(it, s, "Starting...", Play); ShowWindow(wnd, SW_MINIMIZE); };
     if (!have) { b.push_back({ s.get ? "Install (" + std::to_string((std::stoull(it["size"]) + 0xfffff) >> 20) + " MB download)" : "Install", can && s.found && src, true, install }); if (!s.appid.empty()) b.push_back({ "Play without it", can && !s.running, false, play }); }
     else { b.push_back({ s.running ? "Running" : jar ? "Open CurseForge" : "Play", can && !s.running, true, play }); if (upd) b.push_back({ "Update to " + s.offer, can, false, install }); }
