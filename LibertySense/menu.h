@@ -351,7 +351,7 @@ inline void Pages()
         }
         EndGroup();
         Group("About", R, 16, W, 384);
-        ImGui::TextWrapped("LibertySense 1.0\n\nClick the [ ] next to anything to give it a key.\n\nKeys and sliders are remembered. Cheats start off every time you start the game.");
+        ImGui::TextWrapped("LibertySense 1.0.3\n\nClick the [ ] next to anything to give it a key.\n\nKeys and sliders are remembered. Cheats start off every time you start the game.");
         EndGroup();
         break;
     }

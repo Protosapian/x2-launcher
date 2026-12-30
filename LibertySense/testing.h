@@ -1,5 +1,9 @@
 #pragma once
 #include "cheats.h"
+#include <dxgi.h>
+inline const char* volatile g_step = "";
+inline volatile int g_playing;
+inline void (*g_draw)(IDXGISwapChain*);
 inline float g_wide = 16 / 9.f;
 // Stands in for the game so the menu can be drawn without it.
 inline bool Install()

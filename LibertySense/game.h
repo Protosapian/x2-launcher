@@ -1,6 +1,7 @@
 #pragma once
 #include "cheats.h"
 #include <cstring>
+#include <dxgi.h>
 #include <initializer_list>
 #include <utility>
 
@@ -21,11 +22,15 @@ struct Hit { Vec3 at{}; float a = 0; Vec3 normal{}; float b = 0; int c = 0; BYTE
 static_assert(offsetof(Hit, part) == 0x24 && offsetof(Hit, e) == 0x2c);
 
 inline BYTE* g_base;
+inline const char* volatile g_step = "";
+inline volatile int g_playing;
 template <class T> T& At(void* p, size_t offset) { return *(T*)((BYTE*)p + offset); }
 template <class T> T& Global(DWORD rva) { return *(T*)(g_base + rva); }
 template <class R = void, class... A> R Call(DWORD rva, A... a) { return ((R(*)(A...))(g_base + rva))(a...); }
 template <class R = void, class... A> R Virtual(void* p, size_t offset, A... a) { return At<R(*)(void*, A...)>(At<BYTE*>(p, 0), offset)(p, a...); }
 
+inline void (*g_draw)(IDXGISwapChain*);
+inline bool (*g_show)(BYTE*, int);
 inline void (*g_scripts)();
 inline bool (*g_fire)(BYTE*, BYTE*, Vec3*);
 inline bool (*g_line)(Vec3*, Vec3*, Hit*, BYTE**, bool, bool, bool, bool, bool, bool, bool, void*, void*, float);
@@ -722,8 +727,15 @@ inline std::vector<Mark> Marks()
 inline void Tick()
 {
     BYTE* me = Player();
-    if (!me || !At<void*>(me, 0x58))
+    static BYTE* seen;
+    static int frames;
+    frames = me && me == seen && At<void*>(me, 0x58) ? frames + 1 : 0;
+    seen = me;
+    // The city and the camera aren't all there for the first frames of a load.
+    if (frames < 60)
         return;
+    if (frames == 60)
+        g_playing = g_playing + 1;
     static float last;
     float now = Now(), dt = std::clamp(now - last, 0.0001f, 0.1f);
     last = now;
@@ -733,7 +745,9 @@ inline void Tick()
         std::lock_guard hold(g_lock);
         todo.swap(g_queue);
     }
+    g_step = "view";
     ReadView();
+    g_step = "aim line";
     float x = 0.5f, y = 0.5f;
     Vec3 from, dir;
     AimLine(from, dir);
@@ -741,8 +755,10 @@ inline void Tick()
     // The game must never be called with the lock held: it can wait for the drawing thread, which waits for the lock.
     if (!Dead(me))
     {
+        g_step = "action";
         for (int id : todo)
             Do(id);
+        g_step = "rules";
         {
             std::lock_guard hold(g_lock);
             g_aimX = x, g_aimY = y;
@@ -750,8 +766,11 @@ inline void Tick()
         Rules();
         CarRules();
         Move(dt);
+        g_step = "aim";
         Aim(dt);
+        g_step = "bots";
         Horde();
+        g_step = "spawn";
         {
             std::lock_guard hold(g_lock);
             wanted.swap(g_wanted);
@@ -772,10 +791,12 @@ inline void Tick()
         g_booms.erase(g_booms.begin());
         Call(0x117af30, (void*)nullptr, me, 0, &at, 0);
     }
+    g_step = "anti-aim";
     static bool turned;
     if (On(ANTIAIM) || turned)
         OnPlace(me);
     turned = On(ANTIAIM);
+    g_step = "esp";
     auto marks = Marks();
     std::lock_guard hold(g_lock);
     g_marks.swap(marks);
@@ -783,8 +804,21 @@ inline void Tick()
 }
 inline void OnScripts()
 {
-    Tick();
+    // The game also runs its scripts while it's still loading and during cutscene setup. Only the call in its normal frame is safe to use.
+    if (__builtin_return_address(0) == g_base + 0x107fec0)
+    {
+        Tick();
+        g_step = "";
+    }
     g_scripts();
+}
+
+// The menu draws from here and never touches the swap chain itself. Steam and Rockstar hook that one, and with both in there the calls went around forever.
+inline bool OnShow(BYTE* viewport, int sync)
+{
+    if (auto chain = At<IDXGISwapChain*>(viewport, 0x78))
+        g_draw(chain);
+    return g_show(viewport, sync);
 }
 
 struct Detour { DWORD rva; std::initializer_list<BYTE> start; void* mine; void** old; };
@@ -809,6 +843,7 @@ inline bool Install()
     if (!Supported())
         return false;
     const Detour detours[] = {
+        { 0x1ce7b60, { 0x48, 0x89, 0x5c, 0x24, 0x18 }, (void*)OnShow, (void**)&g_show },
         { 0x102f860, { 0x48, 0x8b, 0xc4, 0x48, 0x81, 0xec, 0x98, 0, 0, 0 }, (void*)OnScripts, (void**)&g_scripts },
         { 0x117d9b0, { 0x40, 0x55, 0x53, 0x56, 0x57 }, (void*)OnFire, (void**)&g_fire },
         { 0x10a8f30, { 0x48, 0x8b, 0xc4, 0x55, 0x53 }, (void*)OnLine, (void**)&g_line },

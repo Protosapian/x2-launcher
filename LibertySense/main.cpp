@@ -1,10 +1,7 @@
 #include "proxy.h"
 #include "menu.h"
 #include "imgui_impl_dx11.h"
-#include "imgui_impl_dx12.h"
 #include <d3d11.h>
-#include <d3d12.h>
-#include <dxgi1_4.h>
 #ifdef TESTING
 #include "testing.h"
 #else
@@ -19,14 +16,6 @@ static bool g_clipped;
 static float g_mouseX = 1, g_mouseY = 1;
 static BOOL(WINAPI* g_setCursorPos)(int, int);
 static BOOL(WINAPI* g_clipCursor)(const RECT*);
-static HRESULT(WINAPI* g_makeFactory)(REFIID, void**);
-static HRESULT(WINAPI* g_makeFactory1)(REFIID, void**);
-static HRESULT(WINAPI* g_makeFactory2)(UINT, REFIID, void**);
-static HRESULT(WINAPI* g_makeChain)(IDXGIFactory*, IUnknown*, DXGI_SWAP_CHAIN_DESC*, IDXGISwapChain**);
-static HRESULT(WINAPI* g_makeChainFor)(IDXGIFactory2*, IUnknown*, HWND, const DXGI_SWAP_CHAIN_DESC1*, const DXGI_SWAP_CHAIN_FULLSCREEN_DESC*, IDXGIOutput*, IDXGISwapChain1**);
-static HRESULT(WINAPI* g_present)(IDXGISwapChain*, UINT, UINT);
-static HRESULT(WINAPI* g_present1)(IDXGISwapChain1*, UINT, UINT, const DXGI_PRESENT_PARAMETERS*);
-static ID3D12CommandQueue* g_commands;
 
 static std::string Beside(const char* name)
 {
@@ -37,10 +26,100 @@ static std::string Beside(const char* name)
 // Kept short on purpose: it's what the user can send when something doesn't show up.
 static void Log(const char* text)
 {
-    static bool started;
+    static ULONGLONG started;
+    ULONGLONG now = GetTickCount64();
     if (FILE* f = fopen(Beside("libertysense.log").c_str(), started ? "a" : "w"))
-        fprintf(f, "%s\n", text), fclose(f);
-    started = true;
+        fprintf(f, "%.1f %s\n", started ? (now - started) / 1000. : 0., text), fclose(f);
+    started = started ? started : now;
+}
+
+// The game leaves no crash file, so this writes down why it closed.
+static void Name(DWORD64 at, char* to)
+{
+    HMODULE module = nullptr;
+    char path[MAX_PATH] = "\\?";
+    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (char*)at, &module))
+        GetModuleFileNameA(module, path, MAX_PATH);
+    snprintf(to, 80, "%.50s+%llx", strrchr(path, '\\') + 1, at - (DWORD64)module);
+}
+static void Trail(std::string text, CONTEXT c)
+{
+    text += ", thread " + std::to_string(GetCurrentThreadId()) + ", step \"" + g_step + "\"";
+    for (int k = 0; k < 24; k++)
+    {
+        DWORD64 base, frame;
+        void* data;
+        char where[80];
+        if (auto f = RtlLookupFunctionEntry(c.Rip, &base, nullptr))
+            RtlVirtualUnwind(UNW_FLAG_NHANDLER, base, c.Rip, f, &c, &data, &frame, nullptr);
+        else
+        {
+            auto stack = (DWORD64*)c.Rsp;
+            if (IsBadReadPtr(stack, 8))
+                break;
+            c.Rip = *stack, c.Rsp += 8;
+        }
+        if (!c.Rip)
+            break;
+        Name(c.Rip, where);
+        text += std::string("\n  from ") + where;
+    }
+    Log(text.c_str());
+}
+static void Trail(const char* what)
+{
+    CONTEXT c;
+    RtlCaptureContext(&c);
+    Trail(what, c);
+}
+static LONG WINAPI OnCrash(EXCEPTION_POINTERS* e)
+{
+    static LONG count;
+    DWORD code = e->ExceptionRecord->ExceptionCode;
+    // These are thread names and debug prints, not crashes.
+    if (code == 0x406d1388 || code == 0x40010006 || code == 0x4001000a || InterlockedIncrement(&count) > 30)
+        return EXCEPTION_CONTINUE_SEARCH;
+    char where[80], text[200];
+    Name(e->ContextRecord->Rip, where);
+    snprintf(text, sizeof(text), "exception %lx at %s (%llx, %llx)", code, where, (DWORD64)e->ExceptionRecord->ExceptionInformation[0], (DWORD64)e->ExceptionRecord->ExceptionInformation[1]);
+    // Written once without the trail, in case there's no room left to follow it.
+    if (code == EXCEPTION_STACK_OVERFLOW)
+        Log(text);
+    Trail(text, *e->ContextRecord);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+static BOOL(WINAPI* g_terminate)(HANDLE, UINT);
+static void(WINAPI* g_exitProcess)(UINT);
+static void(*g_exit)(int);
+static void(*g_exitNow)(int);
+static void(*g_abort)();
+static int(WINAPI* g_box)(HWND, LPCWSTR, LPCWSTR, UINT);
+static BOOL WINAPI OnTerminate(HANDLE process, UINT code)
+{
+    if (GetProcessId(process) == GetCurrentProcessId())
+        Trail("the game ended itself");
+    return g_terminate(process, code);
+}
+static void WINAPI OnExitProcess(UINT code) { Trail("ExitProcess"), g_exitProcess(code); }
+static void OnExit(int code) { Trail("exit"), g_exit(code); }
+static void OnExitNow(int code) { Trail("_exit"), g_exitNow(code); }
+static void OnAbort() { Trail("abort"), g_abort(); }
+static int WINAPI OnBox(HWND window, LPCWSTR text, LPCWSTR title, UINT kind)
+{
+    char out[1500];
+    snprintf(out, sizeof(out), "the game says: %.200ls: %.1100ls", title ? title : L"", text ? text : L"");
+    Trail(out);
+    return g_box(window, text, title, kind);
+}
+static void WatchExit(HMODULE game)
+{
+    AddVectoredExceptionHandler(1, OnCrash);
+    PatchImport(game, "KERNEL32.dll", "TerminateProcess", (void*)OnTerminate, (void**)&g_terminate);
+    PatchImport(game, "KERNEL32.dll", "ExitProcess", (void*)OnExitProcess, (void**)&g_exitProcess);
+    PatchImport(game, "api-ms-win-crt-runtime-l1-1-0.dll", "exit", (void*)OnExit, (void**)&g_exit);
+    PatchImport(game, "api-ms-win-crt-runtime-l1-1-0.dll", "_exit", (void*)OnExitNow, (void**)&g_exitNow);
+    PatchImport(game, "api-ms-win-crt-runtime-l1-1-0.dll", "abort", (void*)OnAbort, (void**)&g_abort);
+    PatchImport(game, "USER32.dll", "MessageBoxW", (void*)OnBox, (void**)&g_box);
 }
 
 static void Save()
@@ -199,6 +278,8 @@ static void Frame(HWND window, float width, float height)
     if (window != g_window)
     {
         g_window = window;
+        // Set first, because the game can get a message before the next line has returned.
+        g_proc = (WNDPROC)GetWindowLongPtrW(window, GWLP_WNDPROC);
         g_proc = (WNDPROC)SetWindowLongPtrW(window, GWLP_WNDPROC, (LONG_PTR)OnMessage);
     }
     ImGuiIO& io = ImGui::GetIO();
@@ -292,155 +373,31 @@ static void Draw11(IDXGISwapChain* chain, ID3D11Device* device, const DXGI_SWAP_
     context->Release();
 }
 
-static void Draw12(IDXGISwapChain* chain, ID3D12Device* device, const DXGI_SWAP_CHAIN_DESC& desc)
+static void Draw(IDXGISwapChain* chain)
 {
-    constexpr int kFrames = 4;
-    static ID3D12Device* ready;
-    static ID3D12DescriptorHeap *targets, *textures;
-    static ID3D12CommandAllocator* allocators[kFrames];
-    static ID3D12GraphicsCommandList* list;
-    static ID3D12Fence* fence;
-    static HANDLE signal;
-    static UINT64 done[kFrames], count;
-    if (!g_commands || (ready && ready != device))
-        return;
-    if (!ready)
-    {
-        D3D12_DESCRIPTOR_HEAP_DESC heap = { D3D12_DESCRIPTOR_HEAP_TYPE_RTV, kFrames, D3D12_DESCRIPTOR_HEAP_FLAG_NONE, 0 };
-        device->CreateDescriptorHeap(&heap, IID_PPV_ARGS(&targets));
-        heap = { D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 1, D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE, 0 };
-        device->CreateDescriptorHeap(&heap, IID_PPV_ARGS(&textures));
-        for (auto& a : allocators)
-            device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&a));
-        device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, allocators[0], nullptr, IID_PPV_ARGS(&list));
-        device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence));
-        if (!targets || !textures || !list || !fence)
-            return;
-        list->Close();
-        signal = CreateEventW(nullptr, false, false, nullptr);
-        Start(), Log("drawing with DirectX 12");
-        ImGui_ImplDX12_InitInfo info;
-        info.Device = device, info.CommandQueue = g_commands, info.NumFramesInFlight = kFrames, info.RTVFormat = desc.BufferDesc.Format, info.SrvDescriptorHeap = textures;
-        info.LegacySingleSrvCpuDescriptor = textures->GetCPUDescriptorHandleForHeapStart();
-        info.LegacySingleSrvGpuDescriptor = textures->GetGPUDescriptorHandleForHeapStart();
-        ImGui_ImplDX12_Init(&info);
-        ready = device;
-    }
-    IDXGISwapChain3* chain3;
-    if (FAILED(chain->QueryInterface(IID_PPV_ARGS(&chain3))))
-        return;
-    ID3D12Resource* back = nullptr;
-    chain3->GetBuffer(chain3->GetCurrentBackBufferIndex(), IID_PPV_ARGS(&back));
-    chain3->Release();
-    if (!back)
-        return;
-    int n = count++ % kFrames;
-    if (fence->GetCompletedValue() < done[n])
-        fence->SetEventOnCompletion(done[n], signal), WaitForSingleObject(signal, 1000);
-    if (Resize((float)desc.BufferDesc.Height))
-    {
-        // The old font picture may still be in use by the last frames.
-        fence->SetEventOnCompletion(count - 1, signal), WaitForSingleObject(signal, 1000);
-        ImGui_ImplDX12_InvalidateDeviceObjects();
-    }
-    ImGui_ImplDX12_NewFrame();
-    Frame(desc.OutputWindow, (float)desc.BufferDesc.Width, (float)desc.BufferDesc.Height);
-    auto target = targets->GetCPUDescriptorHandleForHeapStart();
-    target.ptr += n * device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
-    device->CreateRenderTargetView(back, nullptr, target);
-    allocators[n]->Reset();
-    list->Reset(allocators[n], nullptr);
-    D3D12_RESOURCE_BARRIER barrier = {};
-    barrier.Transition = { back, D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET };
-    list->ResourceBarrier(1, &barrier);
-    list->OMSetRenderTargets(1, &target, false, nullptr);
-    list->SetDescriptorHeaps(1, &textures);
-    ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), list);
-    std::swap(barrier.Transition.StateBefore, barrier.Transition.StateAfter);
-    list->ResourceBarrier(1, &barrier);
-    list->Close();
-    ID3D12CommandList* lists[] = { list };
-    g_commands->ExecuteCommandLists(1, lists);
-    g_commands->Signal(fence, done[n] = count);
-    back->Release();
-}
-
-static void Draw(IDXGISwapChain* chain, UINT flags)
-{
+    static thread_local bool roomy;
+    // Leaves enough stack to write the log when the stack itself runs out.
+    if (ULONG room = 0x10000; !roomy)
+        roomy = SetThreadStackGuarantee(&room);
     DXGI_SWAP_CHAIN_DESC desc;
-    if (flags & DXGI_PRESENT_TEST || FAILED(chain->GetDesc(&desc)) || desc.BufferDesc.Width < 300 || desc.BufferDesc.Height < 200)
+    if (FAILED(chain->GetDesc(&desc)) || desc.BufferDesc.Width < 300 || desc.BufferDesc.Height < 200)
         return;
     if (g_window && desc.OutputWindow != g_window && IsWindow(g_window))
         return;
+    static IDXGISwapChain* last;
+    if (chain != last)
+        last = chain, Log("drawing on a swap chain");
+    static int playing;
+    if (playing != g_playing)
+        playing = g_playing, Log("in the city, cheats are running");
     std::lock_guard hold(g_lock);
-    ID3D11Device* eleven = nullptr;
-    ID3D12Device* twelve = nullptr;
-    if (SUCCEEDED(chain->GetDevice(IID_PPV_ARGS(&eleven))))
-        Draw11(chain, eleven, desc), eleven->Release();
-    else if (SUCCEEDED(chain->GetDevice(IID_PPV_ARGS(&twelve))))
-        Draw12(chain, twelve, desc), twelve->Release();
+    ID3D11Device* device;
+    if (SUCCEEDED(chain->GetDevice(IID_PPV_ARGS(&device))))
+        Draw11(chain, device, desc), device->Release();
 }
-static HRESULT WINAPI OnPresent(IDXGISwapChain* chain, UINT sync, UINT flags)
-{
-    Draw(chain, flags);
-    return g_present(chain, sync, flags);
-}
-static HRESULT WINAPI OnPresent1(IDXGISwapChain1* chain, UINT sync, UINT flags, const DXGI_PRESENT_PARAMETERS* p)
-{
-    Draw(chain, flags);
-    return g_present1(chain, sync, flags, p);
-}
-
-template <class T> static void Slot(void* object, int n, T* mine, T** old)
-{
-    void** table = *(void***)object;
-    if (table[n] == (void*)mine)
-        return;
-    DWORD was;
-    VirtualProtect(table + n, 8, PAGE_EXECUTE_READWRITE, &was);
-    *old = (T*)table[n], table[n] = (void*)mine;
-    VirtualProtect(table + n, 8, was, &was);
-}
-static void Watch(IUnknown* device, IDXGISwapChain* chain)
-{
-    // For DirectX 12 the "device" is the queue the game draws with.
-    ID3D12CommandQueue* commands;
-    if (SUCCEEDED(device->QueryInterface(IID_PPV_ARGS(&commands))))
-        g_commands = commands;
-    Slot(chain, 8, OnPresent, &g_present);
-    IDXGISwapChain1* chain1;
-    if (SUCCEEDED(chain->QueryInterface(IID_PPV_ARGS(&chain1))))
-        Slot(chain1, 22, OnPresent1, &g_present1), chain1->Release();
-}
-static HRESULT WINAPI OnMakeChain(IDXGIFactory* f, IUnknown* device, DXGI_SWAP_CHAIN_DESC* desc, IDXGISwapChain** chain)
-{
-    HRESULT r = g_makeChain(f, device, desc, chain);
-    if (SUCCEEDED(r) && chain && *chain)
-        Watch(device, *chain);
-    return r;
-}
-static HRESULT WINAPI OnMakeChainFor(IDXGIFactory2* f, IUnknown* device, HWND window, const DXGI_SWAP_CHAIN_DESC1* desc, const DXGI_SWAP_CHAIN_FULLSCREEN_DESC* full, IDXGIOutput* output, IDXGISwapChain1** chain)
-{
-    HRESULT r = g_makeChainFor(f, device, window, desc, full, output, chain);
-    if (SUCCEEDED(r) && chain && *chain)
-        Watch(device, *chain);
-    return r;
-}
-static HRESULT Factory(HRESULT r, void** factory)
-{
-    if (FAILED(r) || !factory || !*factory)
-        return r;
-    IDXGIFactory* f;
-    if (SUCCEEDED(((IUnknown*)*factory)->QueryInterface(IID_PPV_ARGS(&f))))
-        Slot(f, 10, OnMakeChain, &g_makeChain), f->Release();
-    IDXGIFactory2* f2;
-    if (SUCCEEDED(((IUnknown*)*factory)->QueryInterface(IID_PPV_ARGS(&f2))))
-        Slot(f2, 15, OnMakeChainFor, &g_makeChainFor), f2->Release();
-    return r;
-}
-static HRESULT WINAPI OnMakeFactory(REFIID id, void** f) { return Factory(g_makeFactory(id, f), f); }
-static HRESULT WINAPI OnMakeFactory1(REFIID id, void** f) { return Factory(g_makeFactory1(id, f), f); }
-static HRESULT WINAPI OnMakeFactory2(UINT flags, REFIID id, void** f) { return Factory(g_makeFactory2(flags, id, f), f); }
+#ifdef TESTING
+extern "C" __declspec(dllexport) void TestDraw(IDXGISwapChain* chain) { Draw(chain); }
+#endif
 
 BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, void*)
 {
@@ -453,10 +410,14 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, void*)
     GetModuleFileNameA(nullptr, path, MAX_PATH);
     if (lstrcmpiA(strrchr(path, '\\') + 1, "LibertyCity.exe"))
         return TRUE;
-    bool one = PatchImport(game, "dxgi.dll", "CreateDXGIFactory", (void*)OnMakeFactory, (void**)&g_makeFactory);
-    bool two = PatchImport(game, "dxgi.dll", "CreateDXGIFactory1", (void*)OnMakeFactory1, (void**)&g_makeFactory1);
-    bool three = PatchImport(game, "dxgi.dll", "CreateDXGIFactory2", (void*)OnMakeFactory2, (void**)&g_makeFactory2);
-    Log(one || two || three ? "found the game's graphics" : "couldn't find the game's graphics");
+#ifdef WATCHONLY
+    Log("watching only, no cheats and no menu");
+    WatchExit(game);
+    return TRUE;
+#endif
+    Log("LibertySense 1.0.3");
+    WatchExit(game);
+    g_draw = Draw;
     if (!PatchImport(game, "USER32.dll", "SetCursorPos", (void*)OnSetCursorPos, (void**)&g_setCursorPos))
         g_setCursorPos = SetCursorPos;
     if (!PatchImport(game, "USER32.dll", "ClipCursor", (void*)OnClipCursor, (void**)&g_clipCursor))
