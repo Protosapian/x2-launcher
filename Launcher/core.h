@@ -82,16 +82,17 @@ inline bool FindGame(const string& folder, State& s) {
     return false;
 }
 
+inline string Bytes(const fs::path& p) { std::ifstream f(p, std::ios::binary); return string(std::istreambuf_iterator<char>(f), {}); }
+
+// Read straight from the file: Windows can answer with its own copy when a cheat uses the name of a system DLL, like dbghelp.dll.
 inline string FileVersion(const fs::path& p) {
-    DWORD h, n = GetFileVersionInfoSizeW(p.c_str(), &h); if (!n) return "";
-    string b(n, 0); VS_FIXEDFILEINFO* i; UINT l; if (!GetFileVersionInfoW(p.c_str(), 0, n, b.data()) || !VerQueryValueW(b.data(), L"\\", (void**)&i, &l)) return "";
-    char t[64]; snprintf(t, 64, "%d.%d.%d", HIWORD(i->dwFileVersionMS), LOWORD(i->dwFileVersionMS), HIWORD(i->dwFileVersionLS)); string s = t; if (s.size() > 4 && s.ends_with(".0")) s.resize(s.size() - 2); return s;
+    string b = Bytes(p); size_t i = b.find(string("\xBD\x04\xEF\xFE\0\0\1\0", 8)); if (i == string::npos || i + sizeof(VS_FIXEDFILEINFO) > b.size()) return "";
+    VS_FIXEDFILEINFO v; memcpy(&v, b.data() + i, sizeof v); char t[64]; snprintf(t, 64, "%d.%d.%d", HIWORD(v.dwFileVersionMS), LOWORD(v.dwFileVersionMS), HIWORD(v.dwFileVersionLS)); string s = t; if (s.size() > 4 && s.ends_with(".0")) s.resize(s.size() - 2); return s;
 }
 
 inline bool Ours(const fs::path& p, const string& name) {
-    DWORD h, n = GetFileVersionInfoSizeW(p.c_str(), &h); if (!n) return false;
-    string b(n, 0); if (!GetFileVersionInfoW(p.c_str(), 0, n, b.data())) return false;
-    for (auto q : { L"\\StringFileInfo\\040904E4\\ProductName", L"\\StringFileInfo\\040904b0\\ProductName" }) { wchar_t* v; UINT l; if (VerQueryValueW(b.data(), q, (void**)&v, &l) && l && v == W(name)) return true; }
+    string b = Bytes(p); auto wide = [](const wstring& t) { return string((const char*)t.c_str(), t.size() * 2 + 2); }; string key = wide(L"ProductName"), want = wide(W(name));
+    for (size_t i = b.find(key); i != string::npos; i = b.find(key, i + 1)) if (b.substr(i + key.size(), want.size() + 4).find(want) != string::npos) return true;
     return false;
 }
 
