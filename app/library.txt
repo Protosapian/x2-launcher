@@ -241,6 +241,23 @@ about=Fly, giant or tiny goat, mega headbutt, long tongue, explosions, force fie
 keys=Insert: menu|End: everything off|V: fly|B: explosion|C: copy
 tip=Finishing quests, picking up every trophy and Unlock everything are saved and can give real Steam achievements.|Goat too big to see? Turn up Camera distance in Visuals.
 
+[meticsense]
+source=MeticSense
+section=cheats
+kind=bepinex
+name=MeticSense
+game=MemeticBox
+steam=MemeticBox
+version=1.0
+url=https://raw.githubusercontent.com/Protosapian/x2-launcher/games/MeticSense-1.0.zip
+size=537614
+piece=47185920
+sha=7cca32b3fbb8538e533d9cf7c693a739d06331c18880979b46863e0cad1ce8cf
+dll=dbghelp.dll
+about=Ragebot, silent aim and anti-aim, god mode, infinite ammo, any gun, fly, ESP, slow motion, freeze or launch everyone, spawner and gore mods.
+keys=Insert: menu|End: everything off
+tip=Turn on third person to see the anti-aim.|A game update turns the cheats off until MeticSense is updated.
+
 [skillshop]
 source=SkillShop
 section=mods

@@ -1,3 +1,6 @@
+[1.17]
+Added MeticSense for MemeticBox.
+
 [1.16]
 RaftSense 1.1: one press builds a whole base. Six to pick from, or save your own raft as one.
 
