@@ -1,3 +1,6 @@
+[1.20]
+LibertySense 1.0.3 for GTA III: the crash is fixed.
+
 [1.19]
 LibertySense crashes GTA III right now, so installing it is off until it's fixed.
 

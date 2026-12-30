@@ -29,7 +29,7 @@ When something new comes out, the launcher shows an Update button the next time 
 | EscapistsSense (untested) | The Escapists 2 | Alone or as host |
 | GoatSense (untested) | Goat Simulator | Singleplayer |
 | MeticSense | MemeticBox | Singleplayer |
-| LibertySense (broken right now, fix coming) | GTA III Definitive Edition | Singleplayer |
+| LibertySense | GTA III Definitive Edition | Singleplayer |
 
 ## Mods
 
