@@ -258,6 +258,24 @@ about=Ragebot, silent aim and anti-aim, god mode, infinite ammo, any gun, fly, E
 keys=Insert: menu|End: everything off
 tip=Turn on third person to see the anti-aim.|A game update turns the cheats off until MeticSense is updated.
 
+[libertysense]
+source=LibertySense
+section=cheats
+kind=bepinex
+name=LibertySense
+game=GTA III Definitive Edition
+steam=GTA III - The Definitive Edition
+version=1.0
+url=https://raw.githubusercontent.com/Protosapian/x2-launcher/games/LibertySense-1.0.zip
+size=542174
+piece=47185920
+sha=ccb2a6319f19b58944e2208d9912267aa055908e35ed7c0faac05495fafbb63d
+dll=Gameface/Binaries/Win64/version.dll
+tested=no
+about=Ragebot, silent aim and anti-aim, endless bots, always 6 stars, god mode, infinite ammo, every gun, car and person spawner, flying cars, fly, ESP, slow motion and nukes.
+keys=Insert: menu|End: everything off
+tip=Pull out a gun and stay on foot for the ragebot. Turn on god mode before a nuke.|Save your game first: money and guns stay if you save with them.|A game update turns the cheats off until LibertySense is updated.
+
 [skillshop]
 source=SkillShop
 section=mods

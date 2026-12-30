@@ -1,3 +1,6 @@
+[1.18]
+Added LibertySense for GTA III Definitive Edition.
+
 [1.17]
 Added MeticSense for MemeticBox.
 
