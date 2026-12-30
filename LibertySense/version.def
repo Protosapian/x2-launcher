@@ -1,0 +1,19 @@
+LIBRARY version
+EXPORTS
+    GetFileVersionInfoA = go_0
+    GetFileVersionInfoByHandle = go_1
+    GetFileVersionInfoExA = go_2
+    GetFileVersionInfoExW = go_3
+    GetFileVersionInfoSizeA = go_4
+    GetFileVersionInfoSizeExA = go_5
+    GetFileVersionInfoSizeExW = go_6
+    GetFileVersionInfoSizeW = go_7
+    GetFileVersionInfoW = go_8
+    VerFindFileA = go_9
+    VerFindFileW = go_10
+    VerInstallFileA = go_11
+    VerInstallFileW = go_12
+    VerLanguageNameA = go_13
+    VerLanguageNameW = go_14
+    VerQueryValueA = go_15
+    VerQueryValueW = go_16
