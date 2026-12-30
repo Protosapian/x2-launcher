@@ -127,6 +127,7 @@ namespace RaftSense
     public class TextBox : Opt { public string V = ""; }
     public class ListBox : Opt { public Func<IList<string>> Items; public int Sel, Rows = 8; public float Scroll; }
     public class Note : Opt { }
+    public class Picture : Opt { }
 
     public class Group
     {
@@ -154,6 +155,7 @@ namespace RaftSense
         public TextBox Text(string l) => Add(new TextBox(), l);
         public ListBox List(string l, int rows, Func<IList<string>> items) => Add(new ListBox { Items = items, Rows = rows }, l);
         public Note Note(string l) => Add(new Note(), l);
+        public Picture Picture(string l) => Add(new Picture(), l);
     }
 
     public class Tab

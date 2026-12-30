@@ -113,7 +113,7 @@ namespace RaftSense
         }
 
         static float HeightOf(Opt o) =>
-            o is Check ? 16 : o is Slider ? 30 : o is Combo ? 38 : o is Button ? 30 : o is TextBox ? 28 : o is ListBox l ? l.Rows * 18 + 10 : 15;
+            o is Check ? 16 : o is Slider ? 30 : o is Combo ? 38 : o is Button ? 30 : o is TextBox ? 28 : o is ListBox l ? l.Rows * 18 + 10 : o is Picture ? 162 : 15;
 
         static void Box(Group g, float x, float y, float w, float h)
         {
@@ -240,6 +240,12 @@ namespace RaftSense
                         float sh = Mathf.Max(12, lh * l.Rows / rows.Count);
                         Draw.Rect(ix + iw - 5, y + 2 + (lh - sh) * l.Scroll / (rows.Count - l.Rows), 3, sh, G(80));
                     }
+                    break;
+                case Picture _:
+                    Draw.Rect(ix - 18, y, 246, 156, G(12));
+                    Draw.Frame(ix - 17, y + 1, 244, 154, G(50));
+                    Draw.Rect(ix - 16, y + 2, 242, 152, G(26));
+                    Draw.Picture(ix - 16, y + 2, 242, 152);
                     break;
                 default: Draw.Text(ix, y, o.Label, G(140)); break;
             }

@@ -156,6 +156,13 @@ namespace RaftSense
                 I(S.Anchor.On && Host, "HOLD", or);
                 I(S.Fly.On && Host, "FLY", bl);
             }
+            string job = Host ? Builder.Status : null;
+            if (job != null)
+            {
+                float w = Draw.Width(job, 12, true) + 24;
+                Panel(cx - w / 2, H * 0.8f, w, 28);
+                Draw.Text(cx, H * 0.8f + 7, job, S.BHoloC.C, 12, true, 1);
+            }
             logs.RemoveAll(l => Now - l.T > 6);
             for (int i = 0; i < logs.Count; i++)
             {

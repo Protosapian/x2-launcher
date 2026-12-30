@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace RaftSense
 {
-    [BepInPlugin("raftsense", "RaftSense", "1.0.1")]
+    [BepInPlugin("raftsense", "RaftSense", "1.1.0")]
     public class Plugin : BaseUnityPlugin
     {
         bool open, due;
@@ -28,6 +28,7 @@ namespace RaftSense
             S.Refresh();
             Draw.Init();
             Fx.Init(gameObject);
+            Try("bases", Builder.Init);
             Hands.Init();
             Hands.Note = m => Logger.LogInfo(m);
 
@@ -67,9 +68,11 @@ namespace RaftSense
 
             bool was = Game.Ready;
             Try("game", Game.Tick);
-            if (was && !Game.Ready) { Fx.Reset(); Hands.Reset(); Auto.Reset(); Cheats.Reset(); View.Reset(); Hud.Info.Clear(); }
+            if (was && !Game.Ready) { Fx.Reset(); Hands.Reset(); Auto.Reset(); Builder.Reset(); Cheats.Reset(); View.Reset(); Hud.Info.Clear(); }
+            Try("base list", Builder.Pick);
             if (!Game.Ready) return;
             Try("cheats", Cheats.Tick);
+            Try("builder", Builder.Tick);
             Try("automation", Auto.Tick);
             Try("effects", Fx.Tick);
             Try("info", Cheats.Info);

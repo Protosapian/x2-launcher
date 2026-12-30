@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace RaftSense
@@ -63,6 +64,7 @@ namespace RaftSense
         {
             if (stale) { stale = false; cache.Clear(); }
             Shapes.Clear(); Texts.Clear();
+            pic = default;
             O = Vector2.zero; K = 1; Layered = true;
         }
 
@@ -71,6 +73,7 @@ namespace RaftSense
             // The atlas moved while this frame was being laid out, so its text coordinates are wrong; skip text once.
             bool skip = stale;
             Flush(Shapes, skip);
+            if (pic.width > 0) Sprite(Builder.Current.Pic, pic, new Rect(0, 0, 1, 1), 1);
             Flush(Texts, skip);
         }
 
@@ -84,6 +87,18 @@ namespace RaftSense
                 for (int k = from; k < to; k++) { pos.Add(new Vector3(b.P[k].x, -b.P[k].y)); tint.Add(b.C[k]); uv.Add(b.U[k]); }
                 Put(t == Shape ? Texture2D.whiteTexture : t == Icon ? icons : fonts[t - 1].material.mainTexture);
             }
+        }
+
+        static Rect pic;
+        public static void Picture(float x, float y, float w, float h)
+        {
+            var p = Builder.Current;
+            if (p == null) return;
+            if (p.Pic != null) { pic = new Rect(Px(x, y), new Vector2(w, h) * K); return; }
+            float x0 = p.Rows.Min(r => r.P.x), x1 = p.Rows.Max(r => r.P.x), z0 = p.Rows.Min(r => r.P.z), z1 = p.Rows.Max(r => r.P.z), s = Mathf.Min((w - 16) / (x1 - x0 + 1.5f), (h - 16) / (z1 - z0 + 1.5f));
+            foreach (var r in p.Rows)
+                if (Block.IsBlockIndexFoundation(r.Id) || Block.IsBlockIndexCollectionNet(r.Id))
+                    Rect(x + w / 2 + (r.P.x - (x0 + x1) / 2 - 0.7f) * s, y + h / 2 - (r.P.z - (z0 + z1) / 2 + 0.7f) * s, 1.4f * s, 1.4f * s, Block.IsBlockIndexFoundation(r.Id) ? new Color32(128, 98, 66, 255) : new Color32(200, 190, 155, 255));
         }
 
         public static void Sprite(Texture t, Rect r, Rect u, float a)

@@ -293,6 +293,7 @@ namespace RaftSense
             Weather(cam, t);
 
             Chams(t);
+            Builder.Hologram(world, add);
             mesh.Clear();
             if (vs.Count > 0)
             {

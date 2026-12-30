@@ -140,7 +140,7 @@ namespace RaftSense
 
     public static class Icons
     {
-        public const int Count = 11, Size = 64;
+        public const int Count = 12, Size = 64;
 
         static float Seg(Vector2 p, float ax, float ay, float bx, float by)
         {
@@ -173,6 +173,7 @@ namespace RaftSense
                 case 7: return Min(Dot(p, 0, 0.36f, 0.3f), Mathf.Max(Dot(p, 0, -0.75f, 0.68f), -0.7f - p.y));
                 case 9: return Min(Mathf.Max(Dot(p, 0, 0.35f, 0.95f), p.y + 0.2f), Seg(p, 0, -0.2f, 0, 0.8f) - t, Mathf.Max(Mathf.Max(p.x - 0.62f + (p.y + 0.05f) * 0.72f, 0.12f - p.x), -0.05f - p.y));
                 case 10: return Min(Mathf.Abs(Box(p, 0, -0.18f, 0.6f, 0.5f, 0.14f)) - t, Mathf.Max(Ring(p, 0, 0.32f, 0.32f) - t, 0.32f - p.y), Seg(p, -0.6f, -0.1f, 0.6f, -0.1f) - t * 0.8f, Box(p, 0, -0.14f, 0.12f, 0.16f, 0.04f));
+                case 11: return Min(Mathf.Max(Mathf.Abs(p.x) + p.y - 0.78f, 0.08f - p.y) * 0.7f, Mathf.Max(Box(p, 0, -0.32f, 0.52f, 0.4f), -Box(p, 0, -0.45f, 0.14f, 0.28f)));
                 default: return Mathf.Max(Min(Mathf.Abs(Box(p, 0, 0, 0.66f, 0.66f, 0.12f)) - t, Box(p, 0, 0.42f, 0.34f, 0.24f), Mathf.Abs(Box(p, 0, -0.32f, 0.4f, 0.3f)) - t * 0.8f), -Box(p, 0.15f, 0.42f, 0.07f, 0.14f));
             }
         }

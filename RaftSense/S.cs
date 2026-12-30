@@ -293,6 +293,44 @@ namespace RaftSense
         public static readonly Button BeastB = g23.Button("Spawn", () => Do("beast"));
         public static readonly Button TameB = g23.Button("Tame nearby animals", () => Do("tame"));
 
+        static readonly string[] Themes = { "Original colors", "Nautical", "Blackout", "Sunset", "Forest", "Candy", "Royal", "Ice", "No paint" };
+        public static readonly Tab BTab = Opts.Tab("Bases", 11);
+        static readonly Group g30 = BTab.Group("Ready made bases", 0, 1f);
+        public static readonly ListBox BList = g30.List("Base", 9, () => Builder.Names);
+        public static readonly Picture BPic = g30.Picture("Preview");
+        public static readonly Note BAbout1 = g30.Note("about"), BAbout2 = g30.Note("about 2"), BAbout3 = g30.Note("about 3");
+        public static readonly Button BuildB = g30.Button("Build it", () => Do("build"));
+        public static readonly Check BPlace = g30.Check("Place mode").Key(BindMode.Hold, KeyCode.B);
+        static readonly Note nb1 = g30.Note("Close the menu, look, press the key.");
+        public static readonly Button UndoB = g30.Button("Take the last build down", () => Do("undo"));
+
+        static readonly Group g31 = BTab.Group("Building", 1, 0.5f);
+        public static readonly Combo BRot = g31.Combo("Rotation", 0, "0°", "90°", "180°", "270°");
+        public static readonly Combo BTheme = g31.Combo("Color theme", 0, Themes);
+        public static readonly Slider BSpeed = g31.Slider("Build speed", 40, 5, 200, " pieces/s", 5);
+        public static readonly Slider BDeck = g31.Slider("Empty deck size", 6, 2, 16);
+        public static readonly Check BStock = g31.Check("Stock it", true);
+        public static readonly Check BGrown = g31.Check("Crops are fully grown", true);
+        public static readonly Check BArmor = g31.Check("Armored foundations", true);
+        public static readonly Check BHolo = g31.Check("Hologram preview", true).Color(out BHoloC, "39D0FFFF");
+        public static Col BHoloC;
+        public static readonly TextBox BName = g31.Text("name for your raft");
+        public static readonly Button BSaveB = g31.Button("Save my raft as a base", () => Do("saveraft"));
+        public static readonly Button BDelB = g31.Button("Delete the picked save", () => Do("delraft"));
+
+        static readonly Group g32 = BTab.Group("Raft tools", 1, 0.5f);
+        public static readonly Button BPaintB = g32.Button("Paint my raft in the theme", () => Do("paint"));
+        public static readonly Button BNetB = g32.Button("Nets around the raft", () => Do("nets"));
+        public static readonly Button BRailB = g32.Button("Railings around the raft", () => Do("rails"));
+        public static readonly Button BArmB = g32.Button("Armor every foundation", () => Do("armor"));
+        public static readonly Button BStockB = g32.Button("Top up the whole raft", () => Do("stock"));
+        public static readonly Button BEngB = g32.Button("All engines on / off", () => Do("engines"));
+        public static readonly Button BAimB = g32.Button("Engines push where I look", () => Do("aim"));
+        public static readonly Button BTidyB = g32.Button("Put my bag into the chests", () => Do("tidy"));
+        public static readonly Combo BTier = g32.Combo("Material", 2, "Wood", "Thatch", "Tier 3");
+        public static readonly Button BTierB = g32.Button("Upgrade the whole raft", () => Do("tier"));
+        public static readonly Check BErase = g32.Check("Block eraser").Key(BindMode.Hold, KeyCode.Delete);
+
         static readonly Tab tItem = Opts.Tab("Items", 10);
         static readonly Group g24 = tItem.Group("Item giver", 0, 1f);
         public static readonly TextBox Find = g24.Text("search");

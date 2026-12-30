@@ -184,6 +184,7 @@ namespace RaftSense
             var sky = ComponentManager<AzureSkyController>.Value;
             switch (what)
             {
+                case "build": case "undo": case "nets": case "rails": case "saveraft": case "delraft": case "paint": case "armor": case "stock": case "engines": case "aim": case "tidy": case "tier": Builder.Do(what); break;
                 case "heal":
                     me.Stats.stat_health.SetToMaxValue(); me.Stats.stat_hunger.Normal.SetToMaxValue(); me.Stats.stat_thirst.Normal.SetToMaxValue(); me.Stats.stat_oxygen.SetToMaxValue();
                     break;
